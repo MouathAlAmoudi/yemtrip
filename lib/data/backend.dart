@@ -1,0 +1,49 @@
+import 'agent_models.dart';
+import 'catalog.dart';
+import 'models.dart';
+
+/// Result of an auth call. [errorKey] is an app_strings key (null = success).
+class AuthResult {
+  const AuthResult({this.errorKey, this.needsEmailConfirmation = false});
+  final String? errorKey;
+
+  /// Sign-up worked but Supabase waits for the user to confirm the email.
+  final bool needsEmailConfirmation;
+  bool get ok => errorKey == null;
+}
+
+/// Everything the app needs from the server. [SupabaseBackend] is the real
+/// one; tests use an in-memory fake.
+abstract class Backend {
+  Future<Catalog> fetchCatalog();
+
+  AppUser? get currentUser;
+
+  /// Emits whenever the user signs in, signs out or the session is restored.
+  Stream<AppUser?> get userChanges;
+
+  Future<AuthResult> signIn({required String email, required String password});
+  Future<AuthResult> signUp({required String name, required String email, required String password});
+  Future<void> signOut();
+
+  /// Full name from the `profiles` table (null when not set).
+  Future<String?> fetchProfileName();
+
+  /// Ids of the user's favorite places.
+  Future<Set<String>> fetchFavorites();
+  Future<void> addFavorite(PlaceType type, String id);
+  Future<void> removeFavorite(PlaceType type, String id);
+
+  // ---- YEMAI agents (Edge Function `agents`) ----
+
+  /// Sends [body] to the agents with the signed-in user's token and returns the
+  /// parsed reply. Throws [AgentException] with a friendly error kind.
+  Future<AgentResult> askAgents(Map<String, dynamic> body);
+
+  /// The user's saved plans (`trips`), newest first.
+  Future<List<SavedTrip>> fetchTrips();
+  Future<void> deleteTrip(String id);
+
+  /// Chat history (`chat_messages`), oldest first, only after [since] when given.
+  Future<List<ChatEntry>> fetchChat({DateTime? since, int limit = 60});
+}

@@ -1,0 +1,219 @@
+import 'dart:async';
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../core/l10n/app_strings.dart';
+import 'agent_models.dart';
+import 'backend.dart';
+import 'catalog.dart';
+import 'models.dart';
+
+/// Reads content and handles auth + favorites with Supabase.
+class SupabaseBackend implements Backend {
+  SupabaseBackend(this._db);
+  final SupabaseClient _db;
+
+  // ---------- Content ----------
+  @override
+  Future<Catalog> fetchCatalog() async {
+    final results = await Future.wait([
+      _db.from('cities').select().order('sort_order'),
+      _db.from('landmarks').select().order('is_featured', ascending: false).order('id'),
+      _db.from('hotels').select().order('is_featured', ascending: false).order('id'),
+      _db.from('events').select().order('is_featured', ascending: false).order('id'),
+    ]);
+    final cities = results[0].map(cityFromRow).toList();
+    final byId = {for (final c in cities) c.id: c};
+    Place place(Map<String, dynamic> r, PlaceType t) => placeFromRow(r, t, byId[r['city_id']]);
+    return Catalog(cities: cities, places: [
+      for (final r in results[1]) place(r, PlaceType.landmark),
+      for (final r in results[2]) place(r, PlaceType.hotel),
+      for (final r in results[3]) place(r, PlaceType.event),
+    ]);
+  }
+
+  static City cityFromRow(Map<String, dynamic> r) => City(
+        id: r['id'] as String,
+        name: LText(r['name_ar'] as String, r['name_en'] as String),
+        image: (r['image'] as String?) ?? Img.cityAll,
+        lat: (r['lat'] as num).toDouble(),
+        lng: (r['lng'] as num).toDouble(),
+      );
+
+  static Place placeFromRow(Map<String, dynamic> r, PlaceType type, City? city) {
+    final images = ((r['images'] as List?) ?? const []).cast<String>();
+    final category = r['category'] as String;
+    final dateAr = r['date_label_ar'] as String?;
+    final dateEn = r['date_label_en'] as String?;
+    return Place(
+      id: r['id'] as String,
+      type: type,
+      name: LText(r['name_ar'] as String, r['name_en'] as String),
+      cityId: r['city_id'] as String,
+      area: LText((r['area_ar'] as String?) ?? '', (r['area_en'] as String?) ?? ''),
+      category: LText((r['category_ar'] as String?) ?? category, (r['category_en'] as String?) ?? category),
+      lat: (r['lat'] as num).toDouble(),
+      lng: (r['lng'] as num).toDouble(),
+      approxLocation: (r['approx_location'] as bool?) ?? false,
+      // No photo yet → show the city photo instead of an empty box.
+      image: images.isNotEmpty ? images.first : (city?.image ?? Img.cityAll),
+      largeImage: r['large_image'] as String?,
+      gallery: images.length > 1 ? images : const [],
+      rating: (r['rating'] as num?)?.toDouble(),
+      reviewsCount: (r['reviews_count'] as int?) ?? 0,
+      featured: (r['is_featured'] as bool?) ?? false,
+      price: r['price_yer'] as int?,
+      description: LText((r['description_ar'] as String?) ?? '', (r['description_en'] as String?) ?? ''),
+      date: (dateAr ?? dateEn) == null ? null : LText(dateAr ?? dateEn!, dateEn ?? dateAr!),
+      interests: ((r['interests'] as List?) ?? const []).cast<String>(),
+    );
+  }
+
+  // ---------- Auth ----------
+  static AppUser? _toAppUser(User? u) => u == null
+      ? null
+      : AppUser(id: u.id, email: u.email ?? '', name: u.userMetadata?['full_name'] as String?);
+
+  @override
+  AppUser? get currentUser => _toAppUser(_db.auth.currentUser);
+
+  @override
+  Stream<AppUser?> get userChanges => _db.auth.onAuthStateChange.map((e) => _toAppUser(e.session?.user));
+
+  @override
+  Future<AuthResult> signIn({required String email, required String password}) =>
+      _guard(() async {
+        await _db.auth.signInWithPassword(email: email, password: password);
+        return const AuthResult();
+      });
+
+  @override
+  Future<AuthResult> signUp({required String name, required String email, required String password}) =>
+      _guard(() async {
+        final res = await _db.auth.signUp(email: email, password: password, data: {'full_name': name});
+        // With email confirmation on, an existing email returns a user with no identities.
+        if (res.user != null && (res.user!.identities?.isEmpty ?? false)) {
+          return const AuthResult(errorKey: 'err_email_taken');
+        }
+        return AuthResult(needsEmailConfirmation: res.session == null);
+      });
+
+  @override
+  Future<void> signOut() => _db.auth.signOut();
+
+  static Future<AuthResult> _guard(Future<AuthResult> Function() run) async {
+    try {
+      return await run();
+    } on AuthException catch (e) {
+      return AuthResult(errorKey: authErrorKey(e.code, e.message, e.statusCode));
+    } catch (_) {
+      return const AuthResult(errorKey: 'err_network');
+    }
+  }
+
+  /// Maps Supabase Auth errors to friendly app_strings keys.
+  static String authErrorKey(String? code, String message, String? status) {
+    final m = message.toLowerCase();
+    if (code == 'invalid_credentials' || m.contains('invalid login')) return 'err_invalid_login';
+    if (code == 'email_not_confirmed' || m.contains('not confirmed')) return 'err_email_not_confirmed';
+    if (code == 'user_already_exists' || code == 'email_exists' || m.contains('already registered')) {
+      return 'err_email_taken';
+    }
+    if (code == 'weak_password' || m.contains('password should')) return 'err_weak_password';
+    if (code == 'email_address_invalid' || m.contains('invalid format') || m.contains('is invalid')) {
+      return 'err_invalid_email';
+    }
+    if (code == 'over_email_send_rate_limit' || code == 'over_request_rate_limit' || status == '429') {
+      return 'err_rate_limit';
+    }
+    if (code == 'signup_disabled' || code == 'email_provider_disabled') return 'err_signup_disabled';
+    return 'err_generic';
+  }
+
+  // ---------- Profile + favorites (RLS: owner only) ----------
+  @override
+  Future<String?> fetchProfileName() async {
+    final uid = _db.auth.currentUser?.id;
+    if (uid == null) return null;
+    final row = await _db.from('profiles').select('full_name').eq('id', uid).maybeSingle();
+    return row?['full_name'] as String?;
+  }
+
+  @override
+  Future<Set<String>> fetchFavorites() async {
+    final rows = await _db.from('favorites').select('item_id');
+    return {for (final r in rows) r['item_id'] as String};
+  }
+
+  @override
+  Future<void> addFavorite(PlaceType type, String id) =>
+      _db.from('favorites').upsert({'item_type': type.name, 'item_id': id},
+          onConflict: 'user_id,item_type,item_id', ignoreDuplicates: true);
+
+  @override
+  Future<void> removeFavorite(PlaceType type, String id) =>
+      _db.from('favorites').delete().eq('item_type', type.name).eq('item_id', id);
+
+  // ---------- YEMAI agents ----------
+  /// The function itself stops at ~150 s; give it a little more on the wire.
+  static const agentsTimeout = Duration(seconds: 160);
+
+  @override
+  Future<AgentResult> askAgents(Map<String, dynamic> body) async {
+    final FunctionResponse res;
+    try {
+      // invoke() sends the signed-in user's access token automatically.
+      res = await _db.functions.invoke('agents', body: body).timeout(agentsTimeout);
+    } on TimeoutException {
+      throw const AgentException(AgentErrorKind.timeout);
+    } on FunctionException catch (e) {
+      final d = e.details;
+      final detail = d is Map ? '${d['error'] ?? d}' : '${d ?? e.reasonPhrase ?? ''}';
+      throw AgentException.fromServer(e.status, detail);
+    } catch (e) {
+      throw classifyClientError(e);
+    }
+    final data = res.data;
+    if (data is! Map) throw const AgentException(AgentErrorKind.server, 'bad reply');
+    final json = data.cast<String, dynamic>();
+    if (json['ok'] != true) throw AgentException.fromServer(res.status, '${json['error'] ?? ''}');
+    return AgentResult.fromJson(json);
+  }
+
+  /// Network failures look different on web and mobile; match on the text.
+  static AgentException classifyClientError(Object e) {
+    final t = e.toString();
+    const net = ['ClientException', 'SocketException', 'Failed host lookup', 'Failed to fetch', 'XMLHttpRequest', 'Connection'];
+    if (net.any(t.contains)) return AgentException(AgentErrorKind.network, t);
+    return AgentException(AgentErrorKind.server, t);
+  }
+
+  @override
+  Future<List<SavedTrip>> fetchTrips() async {
+    final rows = await _db
+        .from('trips')
+        .select('id, created_at, request, plan_json, agent_trace_json')
+        .order('created_at', ascending: false)
+        .limit(50);
+    return [for (final r in rows) SavedTrip.fromRow(r)];
+  }
+
+  @override
+  Future<void> deleteTrip(String id) => _db.from('trips').delete().eq('id', id);
+
+  @override
+  Future<List<ChatEntry>> fetchChat({DateTime? since, int limit = 60}) async {
+    var q = _db.from('chat_messages').select('role, content, created_at');
+    if (since != null) q = q.gt('created_at', since.toUtc().toIso8601String());
+    final rows = await q.order('id', ascending: false).limit(limit);
+    return [
+      for (final r in rows.reversed)
+        if (r['role'] != 'system')
+          ChatEntry(
+            fromUser: r['role'] == 'user',
+            text: r['content'] as String? ?? '',
+            createdAt: DateTime.tryParse(r['created_at'] as String? ?? ''),
+          ),
+    ];
+  }
+}
