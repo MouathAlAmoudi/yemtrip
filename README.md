@@ -54,25 +54,32 @@ allows **20 requests per hour per user**.
 
 ## Deploy
 
-### Web (static hosting, e.g. Netlify drag-and-drop)
+### Web — live at <https://yemtrip.vercel.app> (Vercel, static)
+
+Code: <https://github.com/MouathAlAmoudi/yemtrip> (private).
 
 1. Create `.env.web` (git-ignored) with **only** `SUPABASE_URL` and `SUPABASE_ANON_KEY`. Never put
    `FIGMA_TOKEN` or any other secret in it — everything in this file is compiled into the public JS.
-2. Build:
+2. Once per PC: `npx vercel login`, then `npx vercel link --yes --project yemtrip` (writes the git-ignored
+   `.vercel/project.json`).
+3. Build and publish to production (same URL every time):
 
    ```
-   powershell -ExecutionPolicy Bypass -File tool/build_web.ps1
+   powershell -ExecutionPolicy Bypass -File tool/deploy_web.ps1
    ```
 
-   The script checks `.env.web`, runs `flutter build web --release --dart-define-from-file=.env.web`, and
-   then scans `build/web` for every other value in `.env` (it stops if one is found).
-3. Drag the `build/web` folder onto <https://app.netlify.com/drop>.
+   It runs `tool/build_web.ps1` (checks `.env.web`, runs
+   `flutter build web --release --dart-define-from-file=.env.web`, then scans `build/web` for every other
+   value in `.env` and stops if one is found), then uploads only `build/web` with
+   `npx vercel deploy build/web --prod`. To build without deploying, run `tool/build_web.ps1` alone.
 
-Page refresh works on any route: the app uses hash URLs (`/#/place/shibam`), and `web/_redirects`
-(copied into `build/web`) sends every path to `index.html` for direct links.
+Page refresh works on any route: the app uses hash URLs (`/#/place/shibam`), and `web/vercel.json`
+(copied into `build/web`) sends every other path to `index.html`.
 
-After the first deploy, in Supabase → Authentication → URL Configuration, set **Site URL** to the Netlify
-address so the sign-up confirmation email links back to the app.
+Supabase → Authentication → URL Configuration:
+
+- **Site URL:** `https://yemtrip.vercel.app`
+- **Redirect URLs:** `https://yemtrip.vercel.app/**` and, for local runs, `http://localhost:*/**`
 
 ### Android (APK)
 

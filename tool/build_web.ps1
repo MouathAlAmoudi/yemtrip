@@ -1,4 +1,4 @@
-# Builds the web version for static hosting (Netlify drag-and-drop of build/web).
+# Builds the web version for static hosting (Vercel; deploy with tool/deploy_web.ps1).
 #
 #   powershell -ExecutionPolicy Bypass -File tool/build_web.ps1
 #
@@ -39,7 +39,7 @@ Write-Host '> flutter build web --release --dart-define-from-file=.env.web'
 flutter build web --release --dart-define-from-file=.env.web
 if ($LASTEXITCODE -ne 0) { throw 'flutter build web failed.' }
 
-if (-not (Test-Path 'build/web/_redirects')) { throw 'build/web/_redirects is missing (it comes from web/_redirects).' }
+if (-not (Test-Path 'build/web/vercel.json')) { throw 'build/web/vercel.json is missing (it comes from web/vercel.json).' }
 
 # Secret check: no value from .env except the allowed ones may appear in the build.
 $secrets = @()
@@ -58,4 +58,4 @@ foreach ($f in $files) {
   }
 }
 Write-Host "OK: build/web is ready ($($files.Count) files checked, no secrets found)."
-Write-Host 'Deploy: drag the build/web folder onto https://app.netlify.com/drop'
+Write-Host 'Deploy: powershell -ExecutionPolicy Bypass -File tool/deploy_web.ps1'
