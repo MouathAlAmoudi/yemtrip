@@ -15,6 +15,7 @@ A new, complete question is routed on its own. Never take facts from the history
 - "place_info": a question about specific places (history, best time, what is there) without asking for a plan.
 - "prepare": how to prepare for a visit: what to wear or bring, weather, safety (e.g. "what should I wear in Socotra?").
 - "general": a general question about Yemen or travel (customs, food, currency, language) that needs no specific place.
+- "smalltalk": a greeting, thanks, goodbye or chit-chat with no request ("الو", "مرحبا", "شكرا", "كيف حالك", "hi", "thanks").
 - "off_topic": not about travel or Yemen at all.
 
 Also return:
@@ -25,21 +26,24 @@ Also return:
 - "interests": short keys (history, nature, beach, culture, food, adventure, religion, shopping, family...), may be empty.
 - "standalone": the user's message rewritten as one complete request that needs no history, in the user's language
   (e.g. after a question about Mukalla, "وماذا عن الفنادق؟" → "ما هي الفنادق في المكلا؟"). With no history or no follow-up, copy the message.
+- "reply": ONLY for "smalltalk" and "off_topic": the final short friendly answer to the user (1-2 sentences, in the user's language,
+  simple Modern Standard Arabic for Arabic; for off_topic say you help with travel in Yemen). For every other intent: "".
 - "reason": one short English sentence explaining the choice (for the log).`;
 
 export const ROUTE_SCHEMA = {
   type: "object",
   properties: {
-    intent: { type: "string", enum: ["trip", "discover", "place_info", "prepare", "general", "off_topic"] },
+    intent: { type: "string", enum: ["trip", "discover", "place_info", "prepare", "general", "smalltalk", "off_topic"] },
     city_ids: { type: "array", items: { type: "string" } },
     place_ids: { type: "array", items: { type: "string" } },
     days: { type: "integer" },
     start_date: { type: "string" },
     interests: { type: "array", items: { type: "string" } },
     standalone: { type: "string" },
+    reply: { type: "string" },
     reason: { type: "string" },
   },
-  required: ["intent", "city_ids", "place_ids", "days", "start_date", "interests", "standalone", "reason"],
+  required: ["intent", "city_ids", "place_ids", "days", "start_date", "interests", "standalone", "reply", "reason"],
 };
 
 export const COMPOSE_SYSTEM = `You are the "Orchestrator" of YEMAI, a Yemen tourism assistant.
@@ -53,6 +57,7 @@ Rules:
 - If plan.removed is not empty, name each left-out place in one short line with its reason.
 - If a revision happened, say in one short sentence what was improved (e.g. a long drive was moved).
 - If the weather comes from last year or is an estimate, say so briefly.
+- If unfixed_problems is given (the review found them but there was no time for another revision), add one short line of advice about them.
 - Length: a trip plan up to ~220 words; other answers up to ~120 words.
 - "off_topic": politely say you help with travel in Yemen and suggest what you can do.
 - This app does not sell or book anything; never mention booking, prices to pay, or payment.
@@ -69,3 +74,13 @@ export const COMPOSE_SCHEMA = {
   },
   required: ["answer", "follow_ups"],
 };
+
+/** Greetings / thanks caught by code: one fast call, no other agent. */
+export const SMALLTALK_SYSTEM = `You are YEMAI, a friendly Yemen tourism assistant in a phone chat.
+The user sent a greeting, thanks or small talk. Reply warmly in 1-2 short sentences in the user's language
+(simple Modern Standard Arabic for Arabic, no dialect), and offer help: suggesting places, planning a trip,
+or preparing for a visit in Yemen. If CONVERSATION SO FAR is given, fit the reply to it (e.g. "you're welcome" after thanks).
+"follow_ups": 2-3 very short questions the user might ask next (same language).
+Never mention booking or payment.`;
+
+export const SMALLTALK_SCHEMA = COMPOSE_SCHEMA;

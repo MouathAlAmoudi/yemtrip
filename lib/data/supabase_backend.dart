@@ -156,7 +156,8 @@ class SupabaseBackend implements Backend {
 
   // ---------- YEMAI agents ----------
   /// The function itself stops at ~150 s; give it a little more on the wire.
-  static const agentsTimeout = Duration(seconds: 160);
+  /// Longer than the server worst case (150 s platform limit; the function answers by ~125 s).
+  static const agentsTimeout = Duration(seconds: 170);
 
   @override
   Future<AgentResult> askAgents(Map<String, dynamic> body) async {

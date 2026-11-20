@@ -9,7 +9,7 @@ Rules:
 - You may add at most 2 well-known places that are NOT in the catalog, only if the catalog has too few matches. For those, set "id" to "" and "type" to "external".
 - Never invent catalog ids. Never suggest unsafe or closed sites as if they were normal.
 - Return 3 to 6 places, best match first.
-- "reason": 1-2 short sentences on why this place fits the request.
+- "reason": one short sentence on why this place fits the request.
 - "interests": the user's interests you understood, as short keys (history, nature, beach, culture, food, adventure, religion, shopping, family...).
 - "city_ids": catalog city ids the request is about (empty if none).
 - This app does not sell or book anything; never mention booking or payment.`;

@@ -282,6 +282,8 @@ class _StepTile extends StatelessWidget {
     switch (step.agent) {
       case 'orchestrator':
         if (_isCompose) return context.tr('d_compose');
+        if (d['task'] == 'smalltalk') return context.tr('d_smalltalk');
+        if (d['task'] == 'time_limit') return context.tr('d_time_limit');
         if (d['by'] == 'form') return context.tr('d_route_form');
         final intent = (d['intent'] as String?) ?? result.intent;
         return context.trf('d_route', {'intent': context.tr('intent_$intent')});

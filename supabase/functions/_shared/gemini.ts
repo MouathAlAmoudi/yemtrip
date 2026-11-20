@@ -1,5 +1,11 @@
 // Shared Gemini client for all YEMAI agents.
 // Reads GEMINI_API_KEY (secret) and optional GEMINI_MODEL from env.
+//
+// Time: an Edge Function is killed after 150 s (HTTP 546). index.ts runs each
+// request inside withDeadline(); every call here (and its retries) stops at that
+// deadline, so the orchestrator always has time to answer with what it has.
+
+import { AsyncLocalStorage } from "node:async_hooks";
 
 // Default for now: Flash-Lite, because gemini-flash-latest hits quota (429)
 // with our key. To switch later: secrets GEMINI_MODEL=gemini-flash-latest and
@@ -12,9 +18,28 @@ export const FALLBACK_MODEL = DEFAULT_MODEL;
 
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 const RETRY_STATUSES = new Set([429, 500, 503]);
-const ATTEMPT_TIMEOUT_MS = 25_000; // per request
-const MAX_WAIT_MS = 8_000; // cap on a single retry wait
-const TOTAL_BUDGET_MS = 110_000; // stay under the 150s Edge Function limit
+const ATTEMPT_TIMEOUT_MS = 20_000; // per HTTP attempt
+const MAX_WAIT_MS = 6_000; // cap on a single retry wait
+const CALL_BUDGET_MS = 60_000; // one call with all its retries
+const MIN_ATTEMPT_MS = 3_000; // don't start an attempt with less time than this
+
+const deadlineStore = new AsyncLocalStorage<number>();
+
+/** Runs fn with a request-wide deadline (epoch ms) for every Gemini call inside it. */
+export function withDeadline<T>(deadline: number, fn: () => Promise<T>): Promise<T> {
+  return deadlineStore.run(deadline, fn);
+}
+
+/** Milliseconds left before the request deadline (Infinity outside withDeadline). */
+export function timeLeft(): number {
+  const d = deadlineStore.getStore();
+  return d == null ? Infinity : d - Date.now();
+}
+
+// Gemini 3 models think before answering; "minimal" keeps our short JSON tasks fast.
+// Set GEMINI_THINKING_LEVEL=off to send no thinking setting. Dropped automatically
+// if the model refuses it.
+let thinkingSupported = true;
 
 export interface GeminiOptions {
   system?: string;
@@ -23,6 +48,8 @@ export interface GeminiOptions {
   /** Optional JSON Schema for the reply. */
   schema?: Record<string, unknown>;
   maxRetries?: number;
+  /** Budget for this call with its retries (default 60 s; always capped by the request deadline). */
+  budgetMs?: number;
 }
 
 /** Model that produced the last successful reply (for the trace). */
@@ -45,33 +72,44 @@ export async function callGeminiJson<T = unknown>(
   const primary = opts.model ?? Deno.env.get("GEMINI_MODEL") ?? DEFAULT_MODEL;
   const fallback = Deno.env.get("GEMINI_FALLBACK_MODEL") ?? FALLBACK_MODEL;
   const models = primary === fallback ? [primary] : [primary, fallback];
-  const body: Record<string, unknown> = {
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    generationConfig: {
-      responseMimeType: "application/json",
-      ...(opts.schema ? { responseJsonSchema: opts.schema } : {}),
-      ...(opts.temperature != null ? { temperature: opts.temperature } : {}),
-    },
+  const thinkingLevel = Deno.env.get("GEMINI_THINKING_LEVEL") ?? "minimal";
+  const buildBody = () => {
+    const body: Record<string, unknown> = {
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        ...(opts.schema ? { responseJsonSchema: opts.schema } : {}),
+        ...(opts.temperature != null ? { temperature: opts.temperature } : {}),
+        ...(thinkingSupported && thinkingLevel !== "off" ? { thinkingConfig: { thinkingLevel } } : {}),
+      },
+    };
+    if (opts.system) body.systemInstruction = { parts: [{ text: opts.system }] };
+    return JSON.stringify(body);
   };
-  if (opts.system) {
-    body.systemInstruction = { parts: [{ text: opts.system }] };
-  }
 
-  const maxRetries = opts.maxRetries ?? 4;
-  const deadline = Date.now() + TOTAL_BUDGET_MS;
+  const maxRetries = opts.maxRetries ?? 3;
+  const started = Date.now();
+  const deadline = Math.min(started + (opts.budgetMs ?? CALL_BUDGET_MS), Date.now() + timeLeft());
   for (let attempt = 0; ; attempt++) {
     // Alternate main → fallback → main … on retryable failures.
     const model = models[attempt % models.length];
+    const left = deadline - Date.now();
+    if (left < MIN_ATTEMPT_MS) {
+      console.warn(`gemini: out of time before attempt ${attempt + 1} (${model})`);
+      throw new GeminiError(`Gemini did not answer in time (${model}): request time limit`);
+    }
+    const t0 = Date.now();
     let res: Response;
     try {
       res = await fetch(`${API_BASE}/${model}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(Math.min(ATTEMPT_TIMEOUT_MS, deadline - Date.now())),
+        body: buildBody(),
+        signal: AbortSignal.timeout(Math.min(ATTEMPT_TIMEOUT_MS, left)),
       });
     } catch (e) {
       const timedOut = e instanceof DOMException && e.name === "TimeoutError";
+      console.warn(`gemini: ${timedOut ? "timeout" : "network error"} after ${Date.now() - t0} ms (${model})`);
       if (timedOut && attempt < maxRetries && deadline - Date.now() > 5_000) continue;
       throw new GeminiError(
         timedOut ? `Gemini did not answer in time (${model})` : `Network error: ${e}`,
@@ -79,6 +117,8 @@ export async function callGeminiJson<T = unknown>(
     }
 
     if (res.ok) {
+      const ms = Date.now() - t0;
+      if (ms > 10_000 || attempt > 0) console.log(`gemini: slow/retried ok ${ms} ms, attempt ${attempt + 1} (${model})`);
       const data = await res.json();
       const parts: { text?: string; thought?: boolean }[] =
         data?.candidates?.[0]?.content?.parts ?? [];
@@ -92,6 +132,17 @@ export async function callGeminiJson<T = unknown>(
       }
     }
 
+    if (res.status === 400 && thinkingSupported && thinkingLevel !== "off") {
+      const detail = await res.text();
+      if (/thinking/i.test(detail)) {
+        console.warn(`gemini: model refused thinkingConfig, retrying without it (${model})`);
+        thinkingSupported = false;
+        continue;
+      }
+      throw new GeminiError(`Gemini error 400 (${model}): ${detail.slice(0, 300)}`, 400);
+    }
+
+    console.warn(`gemini: HTTP ${res.status} after ${Date.now() - t0} ms (${model})`);
     if (RETRY_STATUSES.has(res.status) && attempt < maxRetries) {
       const retryAfter = Number(res.headers.get("retry-after"));
       const waitMs = Math.min(

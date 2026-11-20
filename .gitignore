@@ -58,3 +58,6 @@ key.properties
 # Local tools
 node_modules/
 .claude/settings.local.json
+
+# Netlify CLI link (site id)
+.netlify/
