@@ -7,7 +7,6 @@ abstract final class Img {
   static const onboarding2 = '$_p/onboarding2.jpg';
   static const onboarding3 = '$_p/onboarding3.jpg';
   static const robot = '$_p/robot.png';
-  static const avatar = '$_p/avatar.jpg';
   static const cityAll = '$_p/city_all.jpg';
 }
 

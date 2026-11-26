@@ -1,17 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_strings.dart';
+import '../../core/theme/app_theme.dart';
 import '../../data/models.dart';
 import '../../data/app_state.dart';
+import '../../data/place_filter.dart';
 import '../../widgets/app_top_bar.dart';
+import '../../widgets/buttons.dart';
 import '../../widgets/common.dart';
 import '../../widgets/filter_chip_button.dart';
 import '../../widgets/place_cards.dart';
 
-enum _PriceRange { low, mid, high }
-
 /// Shared list layout for landmarks.png, hotels.png and events.png.
-/// Filters: City + (Category | Price) + (Rating | Type), matching each design.
+/// Filters (all apply together): City (every city in the database) +
+/// Category/Type + minimum Rating (slider). Hotels and events also show a
+/// Price chip that only says "soon" (the app shows no prices).
 class PlaceListScreen extends StatefulWidget {
   const PlaceListScreen({super.key, required this.type});
   final PlaceType type;
@@ -21,10 +24,7 @@ class PlaceListScreen extends StatefulWidget {
 }
 
 class _PlaceListScreenState extends State<PlaceListScreen> {
-  String? _city;
-  String? _category; // category Arabic label used as key
-  double? _minRating;
-  _PriceRange? _price;
+  PlaceFilter _filter = PlaceFilter.none;
 
   String get _titleKey => switch (widget.type) {
         PlaceType.landmark => 'landmarks_title',
@@ -32,62 +32,34 @@ class _PlaceListScreenState extends State<PlaceListScreen> {
         PlaceType.event => 'events_title',
       };
 
-  bool _priceMatches(int? p) => switch (_price) {
-        null => true,
-        _PriceRange.low => (p ?? 0) < 10000,
-        _PriceRange.mid => (p ?? 0) >= 10000 && (p ?? 0) <= 50000,
-        _PriceRange.high => (p ?? 0) > 50000,
-      };
-
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final all = state.placesOf(widget.type);
-    final items = all
-        .where((p) =>
-            (_city == null || p.cityId == _city) &&
-            (_category == null || p.category.ar == _category) &&
-            (_minRating == null || (p.rating ?? 0) >= _minRating!) &&
-            _priceMatches(p.price))
-        .toList();
+    final items = _filter.apply(all);
 
     final categories = <String, LText>{for (final p in all) p.category.ar: p.category};
 
-    final cityFilter = FilterChipButton<String>(
-      label: context.tr('f_city'),
-      primary: true,
-      value: _city,
-      options: [for (final c in state.cities) FilterOption(c.id, c.name.of(context))],
-      onChanged: (v) => setState(() => _city = v),
-    );
-    final categoryFilter = FilterChipButton<String>(
-      label: context.tr(widget.type == PlaceType.event ? 'f_type' : 'f_category'),
-      value: _category,
-      options: [for (final e in categories.entries) FilterOption(e.key, e.value.of(context))],
-      onChanged: (v) => setState(() => _category = v),
-    );
-    final ratingFilter = FilterChipButton<double>(
-      label: context.tr('f_rating'),
-      value: _minRating,
-      options: [FilterOption(4.0, context.tr('rating_4')), FilterOption(4.5, context.tr('rating_45'))],
-      onChanged: (v) => setState(() => _minRating = v),
-    );
-    final priceFilter = FilterChipButton<_PriceRange>(
-      label: context.tr('f_price'),
-      value: _price,
-      options: [
-        FilterOption(_PriceRange.low, context.tr('price_low')),
-        FilterOption(_PriceRange.mid, context.tr('price_mid')),
-        FilterOption(_PriceRange.high, context.tr('price_high')),
-      ],
-      onChanged: (v) => setState(() => _price = v),
-    );
-
-    final filters = switch (widget.type) {
-      PlaceType.landmark => [cityFilter, categoryFilter, ratingFilter],
-      PlaceType.hotel => [cityFilter, priceFilter, ratingFilter],
-      PlaceType.event => [cityFilter, priceFilter, categoryFilter],
-    };
+    final filters = [
+      FilterChipButton<String>(
+        label: context.tr('f_city'),
+        primary: true,
+        value: _filter.cityId,
+        options: [for (final c in state.cities) FilterOption(c.id, c.name.of(context))],
+        onChanged: (v) => setState(() => _filter = _filter.copyWith(cityId: () => v)),
+      ),
+      FilterChipButton<String>(
+        label: context.tr(widget.type == PlaceType.event ? 'f_type' : 'f_category'),
+        value: _filter.category,
+        options: [for (final e in categories.entries) FilterOption(e.key, e.value.of(context))],
+        onChanged: (v) => setState(() => _filter = _filter.copyWith(category: () => v)),
+      ),
+      RatingFilterChip(
+        value: _filter.minRating,
+        onChanged: (v) => setState(() => _filter = _filter.copyWith(minRating: v)),
+      ),
+      if (widget.type != PlaceType.landmark) SoonFilterChip(label: context.tr('f_price')),
+    ];
 
     return Scaffold(
       appBar: AppTopBar(title: context.tr(_titleKey)),
@@ -102,7 +74,24 @@ class _PlaceListScreenState extends State<PlaceListScreen> {
           if (items.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
-              child: EmptyState(icon: Icons.search_off_rounded, title: context.tr('no_results')),
+              child: EmptyState(
+                icon: Icons.filter_alt_off_outlined,
+                title: context.tr('no_results'),
+                body: context.tr(_filter.isActive ? 'no_results_filters' : 'no_results_none'),
+                action: _filter.isActive
+                    ? SizedBox(
+                        width: 200,
+                        child: OutlineAppButton(
+                          label: context.tr('f_clear'),
+                          icon: Icons.close_rounded,
+                          height: 46,
+                          color: context.palette.primaryDark,
+                          borderColor: context.palette.primary,
+                          onPressed: () => setState(() => _filter = PlaceFilter.none),
+                        ),
+                      )
+                    : null,
+              ),
             )
           else
             SliverPadding(

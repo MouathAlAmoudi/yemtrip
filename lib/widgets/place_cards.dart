@@ -161,19 +161,6 @@ String placeSubtitle(BuildContext context, Place place, {String separator = ' - 
   return (second.isEmpty || second == city) ? city : '$city$separator$second';
 }
 
-class PriceText extends StatelessWidget {
-  const PriceText({super.key, required this.price, this.style});
-  final int? price;
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    if (price == null) return const SizedBox.shrink();
-    final text = price == 0 ? context.tr('free') : '${formatNumber(price!)} ${context.tr('currency')}';
-    return Text(text, style: style ?? context.text.price);
-  }
-}
-
 /// Figma "كرت": 342x109 white card, radius 8, padding 12/16, 89x85 image.
 class PlaceListCard extends StatelessWidget {
   const PlaceListCard({super.key, required this.place, this.trailing});
@@ -217,19 +204,7 @@ class PlaceListCard extends StatelessWidget {
                         withCategory: place.type == PlaceType.event,
                       ),
                       const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          RatingRow(rating: place.rating, count: place.reviewsCount),
-                          const SizedBox(width: 8),
-                          // Shrinks (never overflows) on narrow phones or with large text.
-                          Expanded(
-                            child: Align(
-                              alignment: AlignmentDirectional.centerEnd,
-                              child: FittedBox(fit: BoxFit.scaleDown, child: PriceText(price: place.price)),
-                            ),
-                          ),
-                        ],
-                      ),
+                      RatingRow(rating: place.rating, count: place.reviewsCount),
                     ],
                   ),
                 ),
@@ -245,7 +220,7 @@ class PlaceListCard extends StatelessWidget {
 
 /// Figma "place_shortcut": 275pt wide home card, radius 16 (image top 12).
 /// Landmarks: 197.6pt image, full-width button. Events/hotels: 227pt image,
-/// compact button on the start side and the price on the end side.
+/// compact button on the start side (no prices: the app does not sell).
 class FeaturedPlaceCard extends StatelessWidget {
   const FeaturedPlaceCard({super.key, required this.place});
   final Place place;
@@ -322,13 +297,7 @@ class FeaturedPlaceCard extends StatelessWidget {
                             const SizedBox(height: 8),
                             HomeRatingRow(rating: place.rating, count: place.reviewsCount),
                             const Spacer(),
-                            Row(
-                              children: [
-                                PillButton(label: context.tr('view_details'), onPressed: open),
-                                const Spacer(),
-                                PriceText(price: place.price, style: context.text.homePrice),
-                              ],
-                            ),
+                            Row(children: [PillButton(label: context.tr('view_details'), onPressed: open)]),
                             const SizedBox(height: 24),
                           ],
                   ),

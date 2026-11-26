@@ -39,7 +39,6 @@ class Place {
     this.rating,
     this.reviewsCount = 0,
     this.featured = false,
-    this.price,
     required this.description,
     this.date,
     this.interests = const [],
@@ -66,9 +65,6 @@ class Place {
   final int reviewsCount;
   final bool featured;
 
-  /// Average price in YER (entry ticket, night, or event ticket). Info only —
-  /// the app has no bookings or payments.
-  final int? price;
   final LText description;
   final LText? date;
   final List<String> interests;
@@ -84,4 +80,23 @@ class AppUser {
   final String? name;
 
   String get displayName => (name != null && name!.trim().isNotEmpty) ? name! : email.split('@').first;
+}
+
+/// Which profile image: the round picture or the wide banner.
+enum ProfileImageKind { avatar, banner }
+
+/// Public part of a profile (never the email).
+class Profile {
+  const Profile({required this.id, this.name, this.avatarUrl, this.bannerUrl});
+  final String id;
+  final String? name;
+  final String? avatarUrl;
+  final String? bannerUrl;
+
+  Profile copyWith({String? name, String? Function()? avatarUrl, String? Function()? bannerUrl}) => Profile(
+        id: id,
+        name: name ?? this.name,
+        avatarUrl: avatarUrl == null ? this.avatarUrl : avatarUrl(),
+        bannerUrl: bannerUrl == null ? this.bannerUrl : bannerUrl(),
+      );
 }

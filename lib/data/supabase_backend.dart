@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -62,7 +63,6 @@ class SupabaseBackend implements Backend {
       rating: (r['rating'] as num?)?.toDouble(),
       reviewsCount: (r['reviews_count'] as int?) ?? 0,
       featured: (r['is_featured'] as bool?) ?? false,
-      price: r['price_yer'] as int?,
       description: LText((r['description_ar'] as String?) ?? '', (r['description_en'] as String?) ?? ''),
       date: (dateAr ?? dateEn) == null ? null : LText(dateAr ?? dateEn!, dateEn ?? dateAr!),
       interests: ((r['interests'] as List?) ?? const []).cast<String>(),
@@ -130,15 +130,72 @@ class SupabaseBackend implements Backend {
     return 'err_generic';
   }
 
-  // ---------- Profile + favorites (RLS: owner only) ----------
+  // ---------- Profile (RLS: owner only) + media (Storage `profile-media`) ----------
+  static const mediaBucket = 'profile-media';
+
+  String? _publicUrl(String? path) =>
+      (path == null || path.isEmpty) ? null : _db.storage.from(mediaBucket).getPublicUrl(path);
+
+  static String _column(ProfileImageKind kind) => kind == ProfileImageKind.avatar ? 'avatar_path' : 'banner_path';
+
   @override
-  Future<String?> fetchProfileName() async {
+  Future<Profile?> fetchProfile() async {
     final uid = _db.auth.currentUser?.id;
     if (uid == null) return null;
-    final row = await _db.from('profiles').select('full_name').eq('id', uid).maybeSingle();
-    return row?['full_name'] as String?;
+    final row =
+        await _db.from('profiles').select('full_name, avatar_path, banner_path').eq('id', uid).maybeSingle();
+    return Profile(
+      id: uid,
+      name: row?['full_name'] as String?,
+      avatarUrl: _publicUrl(row?['avatar_path'] as String?),
+      bannerUrl: _publicUrl(row?['banner_path'] as String?),
+    );
   }
 
+  @override
+  Future<void> updateProfileName(String name) async {
+    final uid = _db.auth.currentUser?.id;
+    if (uid == null) throw const AuthException('not signed in');
+    await _db.from('profiles').upsert({'id': uid, 'full_name': name});
+  }
+
+  @override
+  Future<String> uploadProfileImage(ProfileImageKind kind, Uint8List jpeg) async {
+    final uid = _db.auth.currentUser?.id;
+    if (uid == null) throw const AuthException('not signed in');
+    final column = _column(kind);
+    final old = await _db.from('profiles').select(column).eq('id', uid).maybeSingle();
+    // A new name every time, so cached copies of the old image never show.
+    final path = '$uid/${kind.name}-${DateTime.now().millisecondsSinceEpoch}.jpg';
+    await _db.storage.from(mediaBucket).uploadBinary(
+          path,
+          jpeg,
+          fileOptions: const FileOptions(contentType: 'image/jpeg', cacheControl: '31536000'),
+        );
+    await _db.from('profiles').upsert({'id': uid, column: path});
+    await _removeFile(old?[column] as String?);
+    return _publicUrl(path)!;
+  }
+
+  @override
+  Future<void> removeProfileImage(ProfileImageKind kind) async {
+    final uid = _db.auth.currentUser?.id;
+    if (uid == null) throw const AuthException('not signed in');
+    final column = _column(kind);
+    final old = await _db.from('profiles').select(column).eq('id', uid).maybeSingle();
+    await _db.from('profiles').update({column: null}).eq('id', uid);
+    await _removeFile(old?[column] as String?);
+  }
+
+  /// Best effort: a leftover file is harmless (the profile no longer points at it).
+  Future<void> _removeFile(String? path) async {
+    if (path == null || path.isEmpty) return;
+    try {
+      await _db.storage.from(mediaBucket).remove([path]);
+    } catch (_) {}
+  }
+
+  // ---------- Favorites (RLS: owner only) ----------
   @override
   Future<Set<String>> fetchFavorites() async {
     final rows = await _db.from('favorites').select('item_id');

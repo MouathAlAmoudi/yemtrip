@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'agent_models.dart';
 import 'catalog.dart';
 import 'models.dart';
@@ -26,8 +28,18 @@ abstract class Backend {
   Future<AuthResult> signUp({required String name, required String email, required String password});
   Future<void> signOut();
 
-  /// Full name from the `profiles` table (null when not set).
-  Future<String?> fetchProfileName();
+  /// The signed-in user's profile (name, picture, banner). Null when signed out.
+  Future<Profile?> fetchProfile();
+
+  /// Saves a new display name (max 60 characters).
+  Future<void> updateProfileName(String name);
+
+  /// Uploads an already prepared JPEG as the user's picture or banner, points
+  /// the profile at it, removes the old file and returns the new public URL.
+  Future<String> uploadProfileImage(ProfileImageKind kind, Uint8List jpeg);
+
+  /// Clears the picture or banner (back to the empty state).
+  Future<void> removeProfileImage(ProfileImageKind kind);
 
   /// Ids of the user's favorite places.
   Future<Set<String>> fetchFavorites();

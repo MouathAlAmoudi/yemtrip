@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yemtrip/data/agent_models.dart';
 import 'package:yemtrip/data/app_state.dart';
 import 'package:yemtrip/data/backend.dart';
@@ -60,8 +62,36 @@ class FakeBackend implements Backend {
   @override
   Future<void> signOut() async => signedIn = false;
 
+  String? profileName = 'منار';
+  String? avatarUrl;
+  String? bannerUrl;
+  bool failProfile = false;
+  final List<(ProfileImageKind, int)> uploads = [];
+
   @override
-  Future<String?> fetchProfileName() async => 'منار';
+  Future<Profile?> fetchProfile() async =>
+      signedIn ? Profile(id: demo.id, name: profileName, avatarUrl: avatarUrl, bannerUrl: bannerUrl) : null;
+
+  @override
+  Future<void> updateProfileName(String name) async {
+    if (failProfile) throw Exception('offline');
+    profileName = name;
+  }
+
+  @override
+  Future<String> uploadProfileImage(ProfileImageKind kind, Uint8List jpeg) async {
+    if (failProfile) throw Exception('offline');
+    uploads.add((kind, jpeg.length));
+    final url = 'https://example.test/${demo.id}/${kind.name}-${uploads.length}.jpg';
+    kind == ProfileImageKind.avatar ? avatarUrl = url : bannerUrl = url;
+    return url;
+  }
+
+  @override
+  Future<void> removeProfileImage(ProfileImageKind kind) async {
+    if (failProfile) throw Exception('offline');
+    kind == ProfileImageKind.avatar ? avatarUrl = null : bannerUrl = null;
+  }
 
   @override
   Future<Set<String>> fetchFavorites() async => {...favoritesDb};
@@ -103,5 +133,5 @@ class FakeBackend implements Backend {
 }
 
 /// App state with the fixture content and (by default) a signed-in user.
-AppState testState({bool signedIn = true, FakeBackend? backend}) =>
-    AppState(backend: backend ?? FakeBackend(signedIn: signedIn), catalog: fixtureCatalog());
+AppState testState({bool signedIn = true, FakeBackend? backend, SharedPreferences? prefs}) =>
+    AppState(backend: backend ?? FakeBackend(signedIn: signedIn), catalog: fixtureCatalog(), prefs: prefs);

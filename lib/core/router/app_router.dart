@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/app_state.dart';
+import 'access.dart';
 import '../../data/models.dart';
 import '../../features/account/account_screens.dart';
 import '../../features/auth/auth_screens.dart';
@@ -10,22 +11,28 @@ import '../../features/details/place_details_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/landmarks/place_list_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
+import '../../features/profile/profile_screen.dart';
 import '../../features/map/map_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/trips/trip_screens.dart';
 import '../../widgets/content_gate.dart';
 import '../../widgets/main_shell.dart';
 
-const _publicPaths = {'/onboarding', '/login', '/signup'};
-
-/// Signed-in users skip onboarding/login; everything else needs an account.
+/// Signed-in users skip onboarding/login. Guests may browse (see
+/// [guestCanOpen]); any other page sends them to login and back afterwards.
+/// The server enforces the real rules (RLS, the agents function).
 String? _authRedirect(BuildContext context, GoRouterState s) {
   final state = AppScope.maybeRead(context);
   if (state == null) return null;
-  final isPublic = _publicPaths.contains(s.matchedLocation);
-  if (state.isSignedIn && isPublic) return '/home';
-  if (!state.isSignedIn && !isPublic) return '/login';
-  return null;
+  final path = s.matchedLocation;
+  final isPublic = publicPaths.contains(path);
+  if (state.isSignedIn) {
+    if (!isPublic) return null;
+    return safeReturnPath(s.uri.queryParameters['from']) ?? '/home';
+  }
+  if (isPublic) return state.isGuest && path == '/onboarding' ? '/home' : null;
+  if (state.isGuest && guestCanOpen(path)) return null;
+  return authPath('/login', from: s.uri.toString());
 }
 
 /// Screens that show places wait for the content from Supabase.
@@ -37,8 +44,8 @@ final appRouter = GoRouter(
   routes: [
     GoRoute(path: '/', redirect: (_, _) => '/onboarding'),
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
-    GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-    GoRoute(path: '/signup', builder: (_, _) => const SignupScreen()),
+    GoRoute(path: '/login', builder: (_, s) => LoginScreen(from: s.uri.queryParameters['from'])),
+    GoRoute(path: '/signup', builder: (_, s) => SignupScreen(from: s.uri.queryParameters['from'])),
 
     // Bottom navigation tabs
     StatefulShellRoute.indexedStack(
@@ -89,6 +96,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/trip/:id', builder: (_, s) => _gated(TripDetailsScreen(planId: s.pathParameters['id']!))),
     GoRoute(path: '/favorites', builder: (_, _) => _gated(const FavoritesScreen())),
     GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+    GoRoute(path: '/profile', builder: (_, _) => const MyProfileScreen()),
   ],
   errorBuilder: (_, _) => const Scaffold(body: Center(child: Text('404'))),
 );

@@ -19,7 +19,7 @@ Helps travelers discover landmarks, hotels and events, and plan trips with a
 multi-agent AI assistant ("YEMAI").
 
 **No bookings and no payments** — the app informs and plans; it never sells.
-Prices are shown as information only. "Book" buttons were replaced by
+**No prices are shown anywhere** (removed 2026-11-26; the Price filter chip only says "قريبًا"). The DB still has `price_yer`, unused by the app. "Book" buttons were replaced by
 **"Add to my plan"** and **"Ask YEMAI"**.
 
 ## Tech stack
@@ -28,6 +28,7 @@ Prices are shown as information only. "Book" buttons were replaced by
 - flutter_map + latlong2 (OpenStreetMap tiles, no API key), geolocator, url_launcher, shared_preferences.
 - Backend: **supabase_flutter**. `SUPABASE_URL` / `SUPABASE_ANON_KEY` live in `.env` and reach the app via `--dart-define-from-file=.env` (never bundle `.env` as an asset — it also holds `FIGMA_TOKEN`).
 - State: one `AppState` ChangeNotifier exposed via `AppScope` (InheritedNotifier). It talks to a `Backend` interface (`data/backend.dart`); the real one is `SupabaseBackend`, tests use `test/support/fake_backend.dart`.
+- image_picker (gallery) + image (pure Dart: center-crop, resize, JPEG) for the profile picture/banner.
 - Dev: flutter_launcher_icons (icon from `design/logo.svg`).
 
 ## Folder structure
@@ -36,13 +37,14 @@ lib/
   main.dart                 app, themes, locale, saved theme mode
   core/theme/               app_colors (Figma tokens), app_palette (light/dark ThemeExtension), app_theme (AppTextStyles, ThemeData)
   core/l10n/app_strings.dart  all UI strings [ar, en] → context.tr('key'); LText for bilingual data
-  core/router/app_router.dart
+  core/router/app_router.dart, access.dart (guest-allowed routes, safe `?from=` return path)
+  core/media/image_prep.dart  center-crop + resize + JPEG for avatar (512²) / banner (1500×500)
   core/location/            geolocator wrapper (permission + friendly errors)
   core/maps/maps_link.dart  Google Maps links
-  data/                     models, agent_models (agents reply, SavedTrip, ChatEntry, AgentException), catalog (content + Img), backend + supabase_backend, app_state, sample_reviews
-  features/<screen>/        onboarding, auth, home, landmarks (shared list screen), details, chat, account, trips, map, search
+  data/                     models (Place, Profile…), place_filter (city+category+min rating), agent_models (agents reply, SavedTrip, ChatEntry, AgentException), catalog (content + Img), backend + supabase_backend, app_state, sample_reviews
+  features/<screen>/        onboarding, auth, home, landmarks (shared list screen), details, chat, account, profile (My profile + ProfileHeaderCard), trips, map, search
   features/yemai/           agent UI shared by chat + trips: agent_ui (agent names/icons/colors, progress, errors, RichAnswer), agents_timeline
-  widgets/                  reusable widgets (top bar, bottom nav, cards, buttons, logo, map, pattern band…)
+  widgets/                  reusable widgets (top bar, bottom nav, cards, buttons, logo, map, pattern band, filter chips, user_media = UserAvatar/ProfileBanner/full-screen viewer, account_gate = "create an account" sheet…)
 assets/ images (HD photos), icons (Figma SVGs), logo (logo.svg), google_fonts
 design/  Figma PNG exports + logo.svg (source of truth for visuals)
 tool/app_icon/  PNG sources for the launcher icon; tool/build_web.ps1  safe web build; tool/deploy_web.ps1  build + Vercel production deploy
@@ -73,18 +75,23 @@ CREDITS.md  photo/map/font licenses — keep updated
 - Home has an original Yemeni geometric pattern band (`YemeniPatternBand`) under the cities row.
 - `.env` holds `FIGMA_TOKEN` — never print or commit it (it is in .gitignore). Figma page: node `437:1836` of file `Qglr7X2mm7Uk1i8k6naxzi`.
 
+- **Filters (2026-11-26):** Landmarks/Hotels/Events all have City (every DB city) + Category/Type + minimum Rating (slider 0–5, step 0.5; 0 = off; >0 hides unrated "New" places); Hotels/Events also a Price chip that only shows "قريبًا". Logic in `PlaceFilter` (all filters AND). No results → empty state with "مسح الفلاتر".
+- **Guest mode (2026-11-26):** "الدخول كزائر" on login/signup → `AppState.isGuest` (shared_preferences `guest_mode`, cleared on sign-in). Router: guests may open `guestCanOpen()` (home, tabs, place details, map, search, settings, account = guest card); other routes → `/login?from=…`. Chat, Plan my trip, trip plans, favorites (and reviews later) call `requireAccount` / `pushWithAccount` → bottom sheet "أنشئ حسابًا لتستفيد من هذه الميزة" → signup/login with `from`; after login the app goes to `safeReturnPath(from)` (app paths only). The server still enforces it (agents 401, RLS).
+- **Profile picture + banner (2026-11-26):** empty by default (person icon / flat `socialBg` area, no fake photo, no gradient). My profile (`/profile`, from the Account card) changes/removes them from the gallery; `prepareProfileImage` crops + compresses; upload to Storage bucket `profile-media` at `<uid>/avatar-<ms>.jpg` / `<uid>/banner-<ms>.jpg` (new name each time, old file removed). `profiles.avatar_path` / `banner_path` hold the path; check constraints only allow paths in the user's own folder; name ≤ 60 chars. Tapping a picture/banner → full-screen viewer (InteractiveViewer, pinch zoom). My profile: banner, picture, name (edit dialog), email, "تقييماتي" (empty until reviews exist).
+
 ## Done
 Full UI of all screens matching Figma, AR/EN + RTL, dark mode, real map + GPS + Google Maps links, HD photos with credits, logo + app icon. Supabase: content, email auth, favorites, profile, logout. The 5 YEMAI agents are connected to the chat, Plan my trip, My Trips, trip details (with the agents timeline) and the Home plan card. `flutter analyze` clean, `flutter test` green.
 
 ## Database (Supabase, project linked)
 - Schema: `supabase/migrations/20261120000000_core_schema.sql`. Content tables `cities`, `landmarks`, `hotels`, `events` (text ids = app ids, `name_ar/en`, `description_ar/en`, `category` key + `category_ar/en`, `images text[]` of asset paths, `lat/lng`, `approx_location`, `is_featured`; events also `event_date`, `start_time`, `end_time`, `date_label_ar/en`) → public read. User tables `profiles` (auto-created on sign-up), `favorites`, `trips` (`request`, `plan_json`, `agent_trace_json`), `chat_messages` → owner only (RLS on `auth.uid()`).
+- `20261126000000_profile_media.sql` (applied 2026-11-26 with `db query`, idempotent): `profiles.avatar_path/banner_path` + constraints, bucket `profile-media` (public, 2 MB, jpeg/png/webp), storage policies (read: everyone; insert/update/delete: own folder `(storage.foldername(name))[1] = auth.uid()`). Checked live: anon upload 400, other user's folder 400, text file 400, foreign path in profile 400, own upload/delete 200.
 - Seed: `supabase/seed.sql` (re-runnable; truncates content tables) = **the source of truth for content**. 9 cities, 21 landmarks, 4 hotels, 4 events. All added places now have Commons photos (CREDITS.md) and OSM/Wikidata coordinates.
 - Applied to the project on 2026-11-20 (seed re-applied the same day with photos + coordinates).
 - Future pushes: `npx supabase db push --remote --include-seed` (needs the DB password). Or `npx supabase db query --remote --yes -f supabase/seed.sql` (no password; `--read-only` for selects).
 - Auth settings: email confirmation is **on** (`mailer_autoconfirm=false`). Demo user (pre-confirmed via Admin API) is in README.md only.
 
 ## Left to do
-1. **Data**: reviews table, storage bucket for images, offline cache of content.
+1. **Data**: reviews table (batch 2), offline cache of content.
 2. **Auth**: Google/Facebook/Instagram sign-in, forgot password, edit profile.
 3. **The 5 AI agents** of YEMAI — see "Agents design" below. All 5 built (see `docs/agents.md`).
 4. **Agents in the app — done.** Ideas: stream real progress instead of the timed stages, link a chat reply from history to its saved plan.

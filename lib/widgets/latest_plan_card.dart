@@ -1,4 +1,3 @@
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/app_strings.dart';
@@ -9,6 +8,7 @@ import '../data/app_state.dart';
 import '../features/trips/trip_result_view.dart';
 import 'app_icon.dart';
 import 'place_cards.dart';
+import 'account_gate.dart';
 
 /// Home card "Your latest trip plan". Same layout as the Figma "حجز قادم" card
 /// (342x181, #095446, radius 16), with the booking content replaced by the plan.
@@ -55,7 +55,7 @@ class LatestPlanCard extends StatelessWidget {
                       if (plan != null) ...[
                         InkResponse(
                           radius: 16,
-                          onTap: () => context.push('/plan-trip'),
+                          onTap: () => pushWithAccount(context, '/plan-trip'),
                           child: const Padding(
                             padding: EdgeInsets.symmetric(horizontal: 6),
                             child: Icon(Icons.add_rounded, size: 18, color: AppColors.planCardSubtitle),
@@ -142,7 +142,7 @@ class LatestPlanCard extends StatelessWidget {
                         label: context.tr(plan == null ? 'plan_my_trip' : 'view_plan'),
                         filled: true,
                         style: btnText.copyWith(color: context.palette.planCard),
-                        onTap: () => plan == null ? context.push('/plan-trip') : context.push('/trip/${plan.id}'),
+                        onTap: () => pushWithAccount(context, plan == null ? '/plan-trip' : '/trip/${plan.id}'),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -151,7 +151,7 @@ class LatestPlanCard extends StatelessWidget {
                         label: context.tr('ask_yemai'),
                         filled: false,
                         style: btnText.copyWith(color: AppColors.planCardText),
-                        onTap: () => context.push('/chat'),
+                        onTap: () => pushWithAccount(context, '/chat'),
                       ),
                     ),
                   ],

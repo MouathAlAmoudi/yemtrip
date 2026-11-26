@@ -5,12 +5,13 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/app_state.dart';
-import '../../data/catalog.dart';
+import '../../core/router/access.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/app_top_bar.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/common.dart';
 import '../../widgets/place_cards.dart';
+import '../../widgets/user_media.dart';
 import '../../widgets/yemtrip_logo.dart';
 
 /// Figma "حسابي" (account.png). "حجوزاتي" → My Trips; "طرق الدفع" removed (no payments).
@@ -20,6 +21,7 @@ class AccountScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
+    if (!state.isSignedIn) return const _GuestAccount();
     return Scaffold(
       appBar: AppTopBar(title: context.tr('nav_account'), showSearch: false),
       body: ListView(
@@ -59,70 +61,114 @@ class AccountScreen extends StatelessWidget {
   }
 }
 
-/// Figma "معلومات المستخدم": 342x226 white card (radius 14) with a 90pt
-/// #073F34→#16D1AF header and a 64pt avatar overlapping it.
+/// Account tab for a guest: invite to sign up / log in, settings still open.
+class _GuestAccount extends StatelessWidget {
+  const _GuestAccount();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppTopBar(title: context.tr('nav_account'), showSearch: false),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.page, 24, AppSpacing.page, 110),
+        children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+            decoration: BoxDecoration(
+              color: context.palette.surface,
+              borderRadius: BorderRadius.circular(AppRadius.button),
+              border: context.palette.cardOutline,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Center(child: UserAvatar(url: null, size: 64)),
+                const SizedBox(height: 14),
+                Text(context.tr('guest_title'), textAlign: TextAlign.center, style: context.text.cardTitle),
+                const SizedBox(height: 6),
+                Text(context.tr('guest_need_account_body'),
+                    textAlign: TextAlign.center, style: context.text.cardLocation),
+                const SizedBox(height: 20),
+                PrimaryButton(label: context.tr('signup'), onPressed: () => context.push(authPath('/signup', from: '/account'))),
+                const SizedBox(height: 12),
+                OutlineAppButton(label: context.tr('login'), onPressed: () => context.push(authPath('/login', from: '/account'))),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          MenuTile(icon: AppIcons.menuSettings, label: context.tr('settings'), onTap: () => context.push('/settings')),
+        ],
+      ),
+    );
+  }
+}
+
+/// Figma "معلومات المستخدم": 342x226 card (radius 14) with a 90pt banner and
+/// a 64pt picture overlapping it. Empty banner/picture = neutral placeholders.
+/// Tapping the card opens "My profile"; tapping the picture enlarges it.
 class _ProfileCard extends StatelessWidget {
   const _ProfileCard();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 226,
-      decoration: BoxDecoration(
-        color: context.palette.surface,
+    final state = AppScope.of(context);
+    return Material(
+      color: context.palette.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.button),
-        border: context.palette.cardOutline,
+        side: BorderSide(color: context.palette.cardBorder),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          Container(height: 90, decoration: BoxDecoration(gradient: context.palette.headerGradient)),
-          PositionedDirectional(
-            start: 24,
-            top: 63,
-            child: Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0xFFEEEEEE),
-                border: Border.all(color: context.palette.avatarRing, width: 0.95),
+      child: InkWell(
+        onTap: () => context.push('/profile'),
+        child: SizedBox(
+          height: 226,
+          child: Stack(
+            children: [
+              Positioned(left: 0, right: 0, top: 0, child: ProfileBanner(url: state.bannerUrl, height: 90)),
+              PositionedDirectional(
+                start: 24,
+                top: 58,
+                child: UserAvatar(url: state.avatarUrl, size: 64, ringWidth: 2),
               ),
-              child: ClipOval(child: Image.asset(Img.avatar, fit: BoxFit.cover)),
-            ),
-          ),
-          PositionedDirectional(
-            start: 24,
-            end: 20,
-            top: 141,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppScope.of(context).displayName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.text.profileName,
+              PositionedDirectional(
+                start: 24,
+                end: 20,
+                top: 141,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            state.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.text.profileName,
+                          ),
+                          const SizedBox(height: 9),
+                          Text(
+                            state.user?.email ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textDirection: TextDirection.ltr,
+                            style: context.text.profileEmail,
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 9),
-                      Text(
-                        AppScope.of(context).user?.email ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textDirection: TextDirection.ltr,
-                        style: context.text.profileEmail,
-                      ),
-                    ],
-                  ),
+                    ),
+                    Semantics(
+                      label: context.tr('my_profile'),
+                      child: AppIcon(AppIcons.chevronEnd,
+                          width: 7.7, height: 11, mirror: true, color: context.palette.profileText),
+                    ),
+                  ],
                 ),
-                AppIcon(AppIcons.chevronEnd, width: 7.7, height: 11, mirror: true, color: context.palette.profileText),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

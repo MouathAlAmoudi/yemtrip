@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_strings.dart';
+import '../../core/router/access.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/app_state.dart';
@@ -109,8 +110,36 @@ void _showMessage(BuildContext context, String key, {bool error = true}) {
     ));
 }
 
+/// "الدخول كزائر": browse without an account (chat, plans, favorites and
+/// reviews ask for an account).
+class _GuestButton extends StatelessWidget {
+  const _GuestButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: TextButton.icon(
+        onPressed: () {
+          AppScope.read(context).enterGuestMode();
+          context.go('/home');
+        },
+        icon: const Icon(Icons.travel_explore_rounded, size: 18),
+        label: Text(context.tr('continue_guest')),
+        style: TextButton.styleFrom(
+          foregroundColor: context.palette.primaryDark,
+          textStyle: context.text.mediumButton,
+          minimumSize: const Size(48, 44),
+        ),
+      ),
+    );
+  }
+}
+
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.from});
+
+  /// Page to return to after signing in (checked by [safeReturnPath]).
+  final String? from;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -136,7 +165,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!r.ok) return _showMessage(context, r.errorKey!);
-    context.go('/home');
+    context.go(safeReturnPath(widget.from) ?? '/home');
   }
 
   @override
@@ -173,16 +202,24 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         const SizedBox(height: 98),
-        OutlineAppButton(label: context.tr('signup'), onPressed: () => context.push('/signup')),
+        OutlineAppButton(
+          label: context.tr('signup'),
+          onPressed: () => context.push(authPath('/signup', from: widget.from)),
+        ),
         const SizedBox(height: 19),
         PrimaryButton(label: context.tr('login'), loading: _busy, onPressed: _busy ? null : _submit),
+        const SizedBox(height: 8),
+        const _GuestButton(),
       ],
     );
   }
 }
 
 class SignupScreen extends StatefulWidget {
-  const SignupScreen({super.key});
+  const SignupScreen({super.key, this.from});
+
+  /// Page to return to after signing in (checked by [safeReturnPath]).
+  final String? from;
 
   @override
   State<SignupScreen> createState() => _SignupScreenState();
@@ -212,10 +249,10 @@ class _SignupScreenState extends State<SignupScreen> {
     if (!r.ok) return _showMessage(context, r.errorKey!);
     if (r.needsEmailConfirmation) {
       _showMessage(context, 'check_email_confirm', error: false);
-      context.canPop() ? context.pop() : context.go('/login');
+      context.go(authPath('/login', from: widget.from));
       return;
     }
-    context.go('/home');
+    context.go(safeReturnPath(widget.from) ?? '/home');
   }
 
   @override
@@ -250,7 +287,7 @@ class _SignupScreenState extends State<SignupScreen> {
                             style: context.text.checkLabel.copyWith(fontWeight: FontWeight.w400)),
                         const SizedBox(width: 6),
                         InkWell(
-                          onTap: () => context.canPop() ? context.pop() : context.go('/login'),
+                          onTap: () => context.canPop() ? context.pop() : context.go(authPath('/login', from: widget.from)),
                           child: Text(context.tr('login'), style: context.text.checkLabel.copyWith(color: context.palette.black)),
                         ),
                       ],
@@ -263,6 +300,8 @@ class _SignupScreenState extends State<SignupScreen> {
         ),
         const SizedBox(height: 46),
         PrimaryButton(label: context.tr('signup'), loading: _busy, onPressed: _busy ? null : _submit),
+        const SizedBox(height: 8),
+        const _GuestButton(),
       ],
     );
   }

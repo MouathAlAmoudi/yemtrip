@@ -36,6 +36,7 @@ void main() {
     '/chat?draft=hi',
     '/favorites',
     '/settings',
+    '/profile',
   ];
 
   for (final arabic in [true, false]) {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +17,7 @@ class AppState extends ChangeNotifier {
       : _prefs = prefs,
         _backend = backend {
     _themeMode = _decodeTheme(prefs?.getString(_themeKey));
+    _guest = prefs?.getBool(_guestKey) ?? false;
     if (catalog != null) _setCatalog(catalog);
     _authSub = backend?.userChanges.listen(_onUser);
     _onUser(backend?.currentUser);
@@ -70,17 +72,21 @@ class AppState extends ChangeNotifier {
 
   // ---- Auth (Supabase email + password) ----
   AppUser? _user;
-  String? _profileName;
+  Profile? _profile;
   AppUser? get user => _user;
   bool get isSignedIn => _user != null;
+  String? get _profileName => _profile?.name;
   String get displayName => (_profileName?.trim().isNotEmpty ?? false) ? _profileName! : (_user?.displayName ?? '');
+  String? get avatarUrl => _profile?.avatarUrl;
+  String? get bannerUrl => _profile?.bannerUrl;
 
   void _onUser(AppUser? u) {
     final changed = u?.id != _user?.id;
     _user = u;
+    if (u != null && _guest) _setGuest(false);
     if (!changed) return;
     _favorites.clear();
-    _profileName = null;
+    _profile = null;
     _trips.clear();
     _tripsLoaded = false;
     _tripsFailed = false;
@@ -96,7 +102,7 @@ class AppState extends ChangeNotifier {
       _favorites
         ..clear()
         ..addAll(favs);
-      _profileName = await backend.fetchProfileName();
+      _profile = await backend.fetchProfile();
     } catch (e) {
       debugPrint('loadUserData failed: $e');
     }
@@ -127,6 +133,75 @@ class AppState extends ChangeNotifier {
       debugPrint('signOut failed: $e');
     }
     _onUser(null);
+  }
+
+  // ---- Guest mode (browse without an account; saved on this device) ----
+  static const _guestKey = 'guest_mode';
+  bool _guest = false;
+
+  /// Browsing without an account. Only changes what the app shows: the
+  /// server still refuses agents, favorites, trips and reviews without a user.
+  bool get isGuest => _guest && !isSignedIn;
+
+  void enterGuestMode() => _setGuest(true);
+
+  void _setGuest(bool v) {
+    if (_guest == v) return;
+    _guest = v;
+    _prefs?.setBool(_guestKey, v);
+    notifyListeners();
+  }
+
+  // ---- Profile: name, picture, banner ----
+  /// Saves the display name. Returns false on failure (nothing changes).
+  Future<bool> updateName(String name) async {
+    final backend = _backend;
+    final clean = name.trim();
+    if (backend == null || !isSignedIn || clean.isEmpty || clean.length > maxNameLength) return false;
+    try {
+      await backend.updateProfileName(clean);
+      _profile = (_profile ?? Profile(id: _user!.id)).copyWith(name: clean);
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint('updateName failed: $e');
+      return false;
+    }
+  }
+
+  static const maxNameLength = 60;
+
+  /// Uploads a prepared JPEG as the picture or banner. Returns false on failure.
+  Future<bool> setProfileImage(ProfileImageKind kind, Uint8List jpeg) async {
+    final backend = _backend;
+    if (backend == null || !isSignedIn) return false;
+    try {
+      final url = await backend.uploadProfileImage(kind, jpeg);
+      _setImageUrl(kind, url);
+      return true;
+    } catch (e) {
+      debugPrint('setProfileImage failed: $e');
+      return false;
+    }
+  }
+
+  Future<bool> removeProfileImage(ProfileImageKind kind) async {
+    final backend = _backend;
+    if (backend == null || !isSignedIn) return false;
+    try {
+      await backend.removeProfileImage(kind);
+      _setImageUrl(kind, null);
+      return true;
+    } catch (e) {
+      debugPrint('removeProfileImage failed: $e');
+      return false;
+    }
+  }
+
+  void _setImageUrl(ProfileImageKind kind, String? url) {
+    final p = _profile ?? Profile(id: _user!.id);
+    _profile = kind == ProfileImageKind.avatar ? p.copyWith(avatarUrl: () => url) : p.copyWith(bannerUrl: () => url);
+    notifyListeners();
   }
 
   // ---- Theme (Light / Dark / System), saved across restarts ----

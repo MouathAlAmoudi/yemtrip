@@ -8,7 +8,7 @@ plan trips with **YEMAI**, an assistant made of 5 AI agents (Orchestrator, Desti
 Destination Expert, Trip Planner, Visit Preparation) running on Gemini. YEMAI builds a day-by-day plan,
 checks the real weather forecast, reviews its own plan and shows how the agents worked.
 
-The app **informs and plans only — no bookings and no payments.** Prices are shown as information.
+The app **informs and plans only — no bookings, no payments and no prices.** Visitors can browse as a guest; chat, trip plans, favorites and reviews need an account.
 
 - Backend: Supabase (Postgres with RLS, email auth, Edge Function `agents`).
 - Agents design: [docs/agents.md](docs/agents.md). Photo / map / font credits: [CREDITS.md](CREDITS.md).

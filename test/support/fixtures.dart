@@ -37,7 +37,6 @@ final places = <Place>[
     gallery: [_Img.of('ghuwaizi'), _Img.of('khor_mukalla'), _Img.of('sikkat_yaqoub'), _Img.of('city_mukalla')],
     rating: 4.9,
     reviewsCount: 104,
-    price: 0,
     interests: ['history'],
     description: const LText(
       'حصن تاريخي يعود إلى القرن التاسع عشر، يقف شامخًا فوق صخرة عند المدخل الشمالي لمدينة المكلا، وكان برج مراقبة يحرس المدينة. اليوم يُعد من أشهر رموز المكلا وأجمل أماكن التصوير فيها.',
@@ -57,7 +56,6 @@ final places = <Place>[
     gallery: [_Img.of('khor_mukalla'), _Img.of('city_mukalla'), _Img.of('event_boat')],
     rating: 4.8,
     reviewsCount: 87,
-    price: 0,
     interests: ['nature', 'beach', 'food'],
     description: const LText(
       'ممشى مائي جميل يخترق قلب المدينة، تحيط به المقاهي والمطاعم، ويعد المكان المفضل للعائلات في المساء.',
@@ -77,7 +75,6 @@ final places = <Place>[
     gallery: [_Img.of('bqshan'), _Img.of('city_doan')],
     rating: 4.8,
     reviewsCount: 61,
-    price: 4000,
     interests: ['history', 'culture'],
     description: const LText(
       'قصر طيني ملون بديع في وادي دوعن، يجمع بين العمارة الحضرمية التقليدية والألوان الزاهية.',
@@ -97,7 +94,6 @@ final places = <Place>[
     gallery: [_Img.of('sikkat_yaqoub'), _Img.of('ghuwaizi')],
     rating: 4.7,
     reviewsCount: 45,
-    price: 0,
     interests: ['history', 'shopping'],
     description: const LText(
       'من أقدم أحياء المكلا، بأزقتها الضيقة وبيوتها البيضاء وأسواقها الشعبية التي تحكي تاريخ المدينة.',
@@ -118,7 +114,6 @@ final places = <Place>[
     gallery: [_Img.of('socotra_lagoon'), _Img.of('socotra_beach'), _Img.of('socotra_tree'), _Img.of('socotra_hero'), _Img.onboarding3],
     rating: 5,
     reviewsCount: 99,
-    price: 0,
     interests: ['nature', 'beach'],
     description: const LText(
       'تُعد جزيرة سقطرى واحدة من أكثر الوجهات تميزاً في اليمن، إذ تشتهر بتنوعها البيولوجي النادر ومياهها الصافية وجمالها الطبيعي البكر؛ فهي تتيح للزوار تجربة استثنائية لا تُنسى وسط أحضان الطبيعة.\n\nتوفر زيارة سقطرى ملاذاً هادئاً في كنف الطبيعة البكر، حيث يمكن للمسافرين استكشاف الثقافة المحلية والاستمتاع بالمغامرات في الهواء الطلق، مما يجعلها وجهة مثالية للباحثين عن تجربة سفر أصيلة.',
@@ -138,7 +133,6 @@ final places = <Place>[
     gallery: [_Img.of('socotra_lagoon'), _Img.of('socotra_beach')],
     rating: 4.9,
     reviewsCount: 58,
-    price: 0,
     interests: ['nature', 'beach'],
     description: const LText(
       'بحيرة ساحلية ساحرة برمالها البيضاء ومياهها الفيروزية، من أجمل مناظر سقطرى.',
@@ -158,7 +152,6 @@ final places = <Place>[
     gallery: [_Img.of('socotra_beach'), _Img.of('socotra_lagoon')],
     rating: 4.9,
     reviewsCount: 40,
-    price: 0,
     interests: ['beach', 'nature'],
     description: const LText(
       'شاطئ معزول لا يُصل إليه إلا بالقارب، تحيط به المنحدرات وتزوره الدلافين.',
@@ -178,7 +171,6 @@ final places = <Place>[
     gallery: [_Img.of('tawila'), _Img.of('city_aden')],
     rating: 4.6,
     reviewsCount: 73,
-    price: 2000,
     interests: ['history'],
     description: const LText(
       'صهاريج مياه تاريخية منحوتة في الصخر بمدينة كريتر، من أبرز معالم عدن.',
@@ -198,7 +190,6 @@ final places = <Place>[
     gallery: [_Img.of('old_sanaa'), _Img.of('city_sanaa'), _Img.onboarding1],
     rating: 4.9,
     reviewsCount: 120,
-    price: 0,
     interests: ['history', 'shopping', 'culture'],
     description: const LText(
       'مدينة مأهولة منذ أكثر من 2500 عام، مدرجة في التراث العالمي، بمبانيها البرجية المزخرفة وأسواقها العريقة.',
@@ -219,7 +210,6 @@ final places = <Place>[
     gallery: [_Img.of('city_hawf')],
     rating: 4.8,
     reviewsCount: 27,
-    price: 0,
     interests: ['nature'],
     description: const LText(
       'غابات ضبابية خضراء على ساحل المهرة، تتحول في موسم الخريف إلى لوحة طبيعية نادرة في الجزيرة العربية.',
@@ -241,7 +231,6 @@ final places = <Place>[
     gallery: [_Img.of('hotel_nesto'), _Img.of('hotel_view')],
     rating: 4.9,
     reviewsCount: 104,
-    price: 112500,
     interests: [],
     description: const LText(
       'فندق حديث في قلب المكلا، قريب من الخور والأسواق، بغرف واسعة وإطلالات على المدينة.',
@@ -261,7 +250,6 @@ final places = <Place>[
     image: _Img.of('hotel_view'),
     rating: 4.6,
     reviewsCount: 52,
-    price: 45000,
     description: const LText(
       'فندق بإطلالة بحرية وخدمة مميزة، مناسب للعائلات ورجال الأعمال.',
       'A sea-view hotel with great service, suitable for families and business travelers.',
@@ -279,7 +267,6 @@ final places = <Place>[
     image: _Img.of('hotel_ramada'),
     rating: 4.7,
     reviewsCount: 88,
-    price: 95000,
     description: const LText(
       'منتجع على البحر مع مسبح خارجي وإطلالات رائعة على خليج المكلا.',
       'A beachfront resort with an outdoor pool and wonderful views over the Mukalla bay.',
@@ -298,7 +285,6 @@ final places = <Place>[
     image: _Img.of('hotel_royal'),
     rating: 4.5,
     reviewsCount: 32,
-    price: 8000,
     description: const LText(
       'فندق أنيق بتصميم داخلي حضرمي، على بعد خطوات من الخور.',
       'An elegant hotel with Hadrami interior design, steps from the Khor.',
@@ -320,7 +306,6 @@ final places = <Place>[
     gallery: [_Img.of('event_comedy'), _Img.of('event_museum')],
     rating: 4.9,
     reviewsCount: 104,
-    price: 5000,
     date: const LText('15 أغسطس', 'Aug 15'),
     interests: ['culture'],
     description: const LText(
@@ -340,7 +325,6 @@ final places = <Place>[
     image: _Img.of('event_museum'),
     rating: 4.8,
     reviewsCount: 104,
-    price: 3000,
     date: const LText('يوميًا', 'Daily'),
     interests: ['history', 'culture'],
     description: const LText(
@@ -360,7 +344,6 @@ final places = <Place>[
     image: _Img.of('event_beach'),
     rating: 4.8,
     reviewsCount: 32,
-    price: 0,
     date: const LText('يوليو', 'July'),
     interests: ['beach', 'culture'],
     description: const LText(
@@ -380,7 +363,6 @@ final places = <Place>[
     image: _Img.of('event_boat'),
     rating: 4.7,
     reviewsCount: 32,
-    price: 15000,
     date: const LText('كل جمعة', 'Every Friday'),
     interests: ['beach', 'nature'],
     description: const LText(

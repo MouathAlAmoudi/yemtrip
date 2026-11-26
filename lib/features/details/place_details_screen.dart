@@ -12,6 +12,7 @@ import '../../widgets/app_icon.dart';
 import '../map/map_screen.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/place_cards.dart';
+import '../../widgets/account_gate.dart';
 
 /// Figma "تفاصيل المعلم" (details.png). The "حجز" button is replaced by
 /// "Add to my plan" + "Ask YEMAI" (no bookings or payments).
@@ -132,6 +133,7 @@ class _Hero extends StatelessWidget {
                           const Spacer(),
                           CircleIconButton(
                             onPressed: () async {
+                              if (!requireAccount(context)) return;
                               final messenger = ScaffoldMessenger.of(context);
                               final done = context.tr(fav ? 'removed_fav' : 'added_fav');
                               final failed = context.tr('fav_failed');
@@ -278,7 +280,6 @@ class _ActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasPrice = place.price != null && place.type != PlaceType.landmark;
     return Container(
       decoration: BoxDecoration(color: context.palette.surface),
       child: SafeArea(
@@ -288,19 +289,6 @@ class _ActionBar extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (hasPrice)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Row(
-                    children: [
-                      PriceText(price: place.price, style: context.text.detailsPrice),
-                      if (place.type == PlaceType.hotel && (place.price ?? 0) > 0) ...[
-                        const SizedBox(width: 6),
-                        Text(context.tr('per_night'), style: context.text.detailsPer),
-                      ],
-                    ],
-                  ),
-                ),
               Row(
                 children: [
                   Expanded(
@@ -310,7 +298,7 @@ class _ActionBar extends StatelessWidget {
                       height: 51.7,
                       radius: 15.5,
                       // Opens "Plan my trip" with this city and the place pre-selected.
-                      onPressed: () => context.push(Uri(
+                      onPressed: () => pushWithAccount(context, Uri(
                         path: '/plan-trip',
                         queryParameters: {'city': place.cityId, 'place': place.id},
                       ).toString()),
@@ -325,7 +313,7 @@ class _ActionBar extends StatelessWidget {
                       radius: 15.5,
                       color: context.palette.primaryDark,
                       borderColor: context.palette.primary,
-                      onPressed: () => context.push(Uri(
+                      onPressed: () => pushWithAccount(context, Uri(
                         path: '/chat',
                         queryParameters: {'q': context.trf('ask_place_q', {'place': place.name.of(context)})},
                       ).toString()),

@@ -41,6 +41,7 @@ const _routes = [
   '/trip/t1',
   '/favorites',
   '/settings',
+  '/profile',
 ];
 
 class _Size {

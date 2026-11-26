@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_theme.dart';
 import 'app_icon.dart';
 import 'yemtrip_logo.dart';
+import 'account_gate.dart';
 
 /// Figma "الشريط العلوي للرئيسية": white, 68pt below the status bar,
 /// title 24/600 on the start side, 24pt icons (AI, search, map) 8pt apart on the end side.
@@ -37,7 +38,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final icons = <Widget>[
-      if (showAi) _BarIcon(onTap: () => context.push('/chat'), asset: AppIcons.topAi),
+      if (showAi) _BarIcon(onTap: () => pushWithAccount(context, '/chat'), asset: AppIcons.topAi),
       if (showSearch) _BarIcon(onTap: () => context.push('/search'), asset: AppIcons.topSearch),
       if (showMap) _BarIcon(onTap: () => context.push('/map?locate=1'), asset: AppIcons.topMap),
     ];
