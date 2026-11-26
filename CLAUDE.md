@@ -1,5 +1,19 @@
 # YEMTRIP — project guide
 
+## Project rules (apply to every change)
+1. No secret keys in the app, code, repo or builds. Secrets live only in Supabase secrets or git-ignored .env files. Always deploy with `tool/deploy_web.ps1` (it scans for secrets).
+2. Every new table must have RLS; user data is owner-only. Never use the service_role key in the app.
+3. Security decisions are enforced on the server or by database rules, never only in the UI.
+4. Treat user text and AI output as untrusted: they must never change data or bypass permissions.
+5. Never log tokens, passwords or personal data.
+6. Design: simple Modern Standard Arabic, RTL, light and dark mode, no shadows, brand colors only (#00A8A8, #564140, #F7FBFC). Don't change the design without asking me.
+7. Small focused changes. No big rewrites. No new packages without a clear reason.
+8. After every change: `flutter analyze` has no issues, all tests pass, and new logic gets a test. Never say tests passed unless you ran them.
+9. Performance: lazy lists, properly sized and cached images, no unnecessary Gemini calls, stay within the 120 s agents time budget.
+10. Errors: a clear Arabic message with a retry button.
+11. After every change: update CLAUDE.md and README if needed, make a commit, and deploy with `tool/deploy_web.ps1` when the change affects the web app.
+12. For big changes: propose a plan first and wait for my approval.
+
 Smart Yemen tourism app (Flutter). Arabic-first (RTL) with an English toggle.
 Helps travelers discover landmarks, hotels and events, and plan trips with a
 multi-agent AI assistant ("YEMAI").
