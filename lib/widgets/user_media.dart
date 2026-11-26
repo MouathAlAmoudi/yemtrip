@@ -87,52 +87,166 @@ class ProfileBanner extends StatelessWidget {
   }
 }
 
-/// Full-screen photo with pinch to zoom and a close button.
-Future<void> showImageViewer(BuildContext context, String url) => Navigator.of(context, rootNavigator: true).push(
+/// Full-screen photo: centered, as big as fits (BoxFit.contain), pinch to
+/// zoom. Closes with the X button, a tap outside the photo, or a swipe down.
+Future<void> showImageViewer(BuildContext context, String url, {ImageProvider? image}) =>
+    Navigator.of(context, rootNavigator: true).push(
       PageRouteBuilder<void>(
         opaque: false,
-        barrierColor: Colors.black,
-        pageBuilder: (_, _, _) => ImageViewerPage(url: url),
+        barrierDismissible: false,
+        pageBuilder: (_, _, _) => ImageViewerPage(url: url, image: image),
         transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
       ),
     );
 
-class ImageViewerPage extends StatelessWidget {
-  const ImageViewerPage({super.key, required this.url});
+/// Where the viewer draws a photo of [image] size: centered and as big as
+/// fits in [viewport] without cropping (BoxFit.contain), same in RTL and LTR.
+Rect viewerPhotoRect(Size image, Size viewport) {
+  final fitted = applyBoxFit(BoxFit.contain, image, viewport).destination;
+  return Alignment.center.inscribe(fitted, Offset.zero & viewport);
+}
+
+class ImageViewerPage extends StatefulWidget {
+  const ImageViewerPage({super.key, required this.url, this.image});
   final String url;
+
+  /// Overrides the network image (tests).
+  final ImageProvider? image;
+
+  /// Swipe down at least this far (or fast) to close.
+  static const closeDistance = 120.0;
+
+  @override
+  State<ImageViewerPage> createState() => _ImageViewerPageState();
+}
+
+class _ImageViewerPageState extends State<ImageViewerPage> with SingleTickerProviderStateMixin {
+  final _zoom = TransformationController();
+  late final ImageProvider _provider = widget.image ?? NetworkImage(widget.url);
+  ImageStream? _stream;
+  late final ImageStreamListener _listener = ImageStreamListener(_onImage, onError: _onError);
+  Size? _imageSize;
+  bool _failed = false;
+
+  /// Vertical offset while swiping down (only when not zoomed in).
+  double _drag = 0;
+  late final AnimationController _back = AnimationController(vsync: this, duration: const Duration(milliseconds: 180))
+    ..addListener(() => setState(() => _drag = _dragStart * (1 - _back.value)));
+  double _dragStart = 0;
+
+  bool get _zoomed => _zoom.value.getMaxScaleOnAxis() > 1.01;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final stream = _provider.resolve(createLocalImageConfiguration(context));
+    if (stream.key != _stream?.key) {
+      _stream?.removeListener(_listener);
+      _stream = stream..addListener(_listener);
+    }
+  }
+
+  void _onImage(ImageInfo info, bool _) {
+    if (!mounted) return;
+    setState(() => _imageSize = Size(info.image.width.toDouble(), info.image.height.toDouble()));
+  }
+
+  void _onError(Object _, StackTrace? _) {
+    if (mounted) setState(() => _failed = true);
+  }
+
+  @override
+  void dispose() {
+    _stream?.removeListener(_listener);
+    _zoom.dispose();
+    _back.dispose();
+    super.dispose();
+  }
+
+  void _close() => Navigator.of(context).maybePop();
+
+  void _onTapUp(TapUpDetails d, Size viewport) {
+    final size = _imageSize;
+    if (size == null) return _close();
+    // Tap position in the photo's own (unzoomed) coordinates.
+    final scene = _zoom.toScene(d.localPosition - Offset(0, _drag));
+    if (!viewerPhotoRect(size, viewport).contains(scene)) _close();
+  }
+
+  void _onUpdate(ScaleUpdateDetails d) {
+    if (_zoomed || d.pointerCount != 1) return;
+    setState(() => _drag = (_drag + d.focalPointDelta.dy).clamp(0, double.infinity));
+  }
+
+  void _onEnd(ScaleEndDetails d) {
+    if (_drag == 0) return;
+    if (_drag > ImageViewerPage.closeDistance || d.velocity.pixelsPerSecond.dy > 700) return _close();
+    _dragStart = _drag;
+    _back.forward(from: 0);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final fade = (1 - _drag / 400).clamp(0.3, 1.0);
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: InteractiveViewer(
-              minScale: 1,
-              maxScale: 5,
-              child: Center(
-                child: Image.network(
-                  url,
-                  fit: BoxFit.contain,
-                  loadingBuilder: (_, child, p) =>
-                      p == null ? child : const CircularProgressIndicator(color: Colors.white),
-                  errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined, color: Colors.white54, size: 48),
+      backgroundColor: Colors.black.withValues(alpha: fade),
+      body: SizedBox.expand(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final viewport = box.biggest;
+            final Widget photo;
+            if (_failed) {
+              photo = const Center(child: Icon(Icons.broken_image_outlined, color: Colors.white54, size: 48));
+            } else if (_imageSize == null) {
+              photo = const Center(child: CircularProgressIndicator(color: Colors.white));
+            } else {
+              photo = Image(
+                key: const ValueKey('viewer-photo'),
+                image: _provider,
+                width: viewport.width,
+                height: viewport.height,
+                fit: BoxFit.contain,
+                alignment: Alignment.center,
+                gaplessPlayback: true,
+              );
+            }
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (d) => _onTapUp(d, viewport),
+                  child: Transform.translate(
+                    offset: Offset(0, _drag),
+                    child: InteractiveViewer(
+                      transformationController: _zoom,
+                      minScale: 1,
+                      maxScale: 5,
+                      onInteractionUpdate: _onUpdate,
+                      onInteractionEnd: _onEnd,
+                      child: SizedBox(width: viewport.width, height: viewport.height, child: photo),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: IconButton(
-                tooltip: context.tr('close'),
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
-              ),
-            ),
-          ),
-        ],
+                PositionedDirectional(
+                  top: 0,
+                  end: 0,
+                  child: SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: IconButton(
+                        tooltip: context.tr('close'),
+                        onPressed: _close,
+                        style: IconButton.styleFrom(backgroundColor: Colors.black.withValues(alpha: 0.45)),
+                        icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

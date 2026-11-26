@@ -273,7 +273,7 @@ void main() {
       expect(find.byTooltip('تغيير الصورة الشخصية'), findsOneWidget);
     });
 
-    testWidgets('a real picture opens full screen with zoom', (tester) async {
+    testWidgets('a real picture opens the full-screen viewer', (tester) async {
       tester.view.physicalSize = const Size(390 * 3, 844 * 3);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
