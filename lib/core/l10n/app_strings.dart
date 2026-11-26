@@ -262,8 +262,26 @@ const Map<String, List<String>> _strings = {
   'err_network': ['تعذّر الاتصال بالخادم، تحقق من الإنترنت', "Couldn't reach the server, check your internet"],
   'err_generic': ['حدث خطأ غير متوقع، حاول مجددًا', 'Something went wrong, please try again'],
   'check_email_confirm': [
-    'تم إنشاء حسابك! أرسلنا رسالة تأكيد إلى بريدك، أكّدها ثم سجّل الدخول.',
-    'Account created! We sent a confirmation email — confirm it, then log in.'
+    'تم إنشاء حسابك! أرسلنا رسالة تفعيل إلى بريدك، افتحها واضغط «تفعيل الحساب» ثم سجّل الدخول.',
+    'Account created! We sent an activation email — open it, tap "Activate account", then log in.'
+  ],
+  'activation_needed_title': ['حسابك غير مفعّل بعد', 'Your account is not activated yet'],
+  'activation_needed_body': [
+    'افتح رسالة التفعيل التي أرسلناها إلى بريدك واضغط «تفعيل الحساب»، ثم سجّل الدخول. إذا لم تجدها، تحقق من الرسائل غير المرغوب فيها.',
+    "Open the activation email we sent you and tap 'Activate account', then log in. If you can't find it, check your spam folder."
+  ],
+  'resend_activation': ['إعادة إرسال رسالة التفعيل', 'Resend the activation email'],
+  'resend_in': ['يمكنك إعادة الإرسال بعد {n} ثانية', 'You can resend in {n} s'],
+  'resend_sent': ['أرسلنا رسالة تفعيل جديدة إلى بريدك', 'We sent a new activation email'],
+  'resend_wait': ['انتظر قليلًا قبل إعادة الإرسال', 'Please wait before resending'],
+  'activated_title': ['تم تفعيل حسابك بنجاح', 'Your account is activated'],
+  'activated_body_in': ['أهلًا بك في YEMTRIP! يمكنك الآن استخدام كل الميزات.', 'Welcome to YEMTRIP! You can now use every feature.'],
+  'activated_body_out': ['سجّل الدخول بحسابك لتبدأ.', 'Log in with your account to start.'],
+  'start_exploring': ['ابدأ الاستكشاف', 'Start exploring'],
+  'activation_failed_title': ['رابط التفعيل غير صالح أو انتهت صلاحيته', 'The activation link is invalid or has expired'],
+  'activation_failed_body': [
+    'سجّل الدخول ببريدك وكلمة المرور، ثم اضغط «إعادة إرسال رسالة التفعيل» لتصلك رسالة جديدة.',
+    'Log in with your email and password, then tap "Resend the activation email" to get a new one.'
   ],
   'fav_failed': ['تعذّر حفظ المفضلة، حاول مجددًا', "Couldn't update favorites, please try again"],
   'loading_content': ['جارٍ تحميل الأماكن...', 'Loading places...'],

@@ -5,6 +5,7 @@ import '../../data/app_state.dart';
 import 'access.dart';
 import '../../data/models.dart';
 import '../../features/account/account_screens.dart';
+import '../../features/auth/activated_screen.dart';
 import '../../features/auth/auth_screens.dart';
 import '../../features/chat/chat_screen.dart';
 import '../../features/details/place_details_screen.dart';
@@ -24,7 +25,13 @@ import '../../widgets/main_shell.dart';
 String? _authRedirect(BuildContext context, GoRouterState s) {
   final state = AppScope.maybeRead(context);
   if (state == null) return null;
+  // A failed activation link comes back as "#error=…&error_code=…", which
+  // the hash router sees as the path (never as a query of a real page).
+  if (activationErrorIn(s.uri.path) case final code?) {
+    return Uri(path: '/activated', queryParameters: {'error': code}).toString();
+  }
   final path = s.matchedLocation;
+  if (path == '/activated') return null; // open to everyone (other device = signed out)
   final isPublic = publicPaths.contains(path);
   if (state.isSignedIn) {
     if (!isPublic) return null;
@@ -46,6 +53,10 @@ final appRouter = GoRouter(
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
     GoRoute(path: '/login', builder: (_, s) => LoginScreen(from: s.uri.queryParameters['from'])),
     GoRoute(path: '/signup', builder: (_, s) => SignupScreen(from: s.uri.queryParameters['from'])),
+    GoRoute(
+      path: '/activated',
+      builder: (_, s) => ActivatedScreen(error: ActivatedScreen.errorFrom(s.uri.queryParameters['error'], Uri.base)),
+    ),
 
     // Bottom navigation tabs
     StatefulShellRoute.indexedStack(

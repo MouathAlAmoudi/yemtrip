@@ -105,7 +105,12 @@ class SupabaseBackend implements Backend {
   @override
   Future<AuthResult> signUp({required String name, required String email, required String password}) =>
       _guard(() async {
-        final res = await _db.auth.signUp(email: email, password: password, data: {'full_name': name});
+        final res = await _db.auth.signUp(
+          email: email,
+          password: password,
+          data: {'full_name': name},
+          emailRedirectTo: activationRedirect(Uri.base),
+        );
         // With email confirmation on, an existing email returns a user with no identities.
         if (res.user != null && (res.user!.identities?.isEmpty ?? false)) {
           return const AuthResult(errorKey: 'err_email_taken');
@@ -115,6 +120,23 @@ class SupabaseBackend implements Backend {
 
   @override
   Future<void> signOut() => _db.auth.signOut();
+
+  @override
+  Future<AuthResult> resendConfirmation(String email) => _guard(() async {
+        await _db.auth.resend(type: OtpType.signup, email: email, emailRedirectTo: activationRedirect(Uri.base));
+        return const AuthResult();
+      });
+
+  /// Where the activation link lands: the "account activated" page. Local web
+  /// runs (localhost) come back to themselves; everything else (the live site,
+  /// Android) goes to the published site. Must be in Auth → Redirect URLs.
+  static String activationRedirect(Uri base) {
+    final local = (base.scheme == 'http' || base.scheme == 'https') &&
+        (base.host == 'localhost' || base.host == '127.0.0.1');
+    return local ? '${base.origin}/#/activated' : '$siteUrl/#/activated';
+  }
+
+  static const siteUrl = 'https://yemtrip.vercel.app';
 
   static Future<AuthResult> _guard(Future<AuthResult> Function() run) async {
     try {

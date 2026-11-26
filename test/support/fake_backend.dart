@@ -37,6 +37,9 @@ class FakeBackend implements Backend {
   final List<ChatEntry> chatDb = [];
   final _users = StreamController<AppUser?>.broadcast();
 
+  /// Signs in like a user who has not opened the activation email yet.
+  static const unconfirmedEmail = 'new@yemtrip.app';
+
   static const demo = AppUser(id: 'u1', email: 'demo@yemtrip.app', name: 'Demo');
 
   @override
@@ -50,6 +53,7 @@ class FakeBackend implements Backend {
 
   @override
   Future<AuthResult> signIn({required String email, required String password}) async {
+    if (email == unconfirmedEmail) return const AuthResult(errorKey: 'err_email_not_confirmed');
     if (password != 'secret123') return const AuthResult(errorKey: 'err_invalid_login');
     signedIn = true;
     return const AuthResult();
@@ -61,6 +65,15 @@ class FakeBackend implements Backend {
 
   @override
   Future<void> signOut() async => signedIn = false;
+
+  final List<String> resent = [];
+  AuthResult resendResult = const AuthResult();
+
+  @override
+  Future<AuthResult> resendConfirmation(String email) async {
+    resent.add(email);
+    return resendResult;
+  }
 
   String? profileName = 'منار';
   String? avatarUrl;

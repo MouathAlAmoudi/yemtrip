@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <title>تفعيل حسابك في YEMTRIP</title>
+</head>
+<!--
+  YEMTRIP — "Confirm signup" email (Supabase Auth → Emails → Confirm signup).
+  Email-safe: tables + inline CSS only, no external CSS, no scripts.
+  Supabase variables used: ConfirmationURL (activation link, lands on
+  https://yemtrip.vercel.app/#/activated), Data.full_name (name from sign-up),
+  Email (used when there is no name).
+  The link lifetime below must match Auth → Providers → Email → "Email OTP Expiration".
+-->
+<body style="margin:0; padding:0; background-color:#EEF3F3; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%;">
+  <!-- Preview text (shown in the inbox list) -->
+  <div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#EEF3F3;">
+    فعّل حسابك في YEMTRIP بضغطة واحدة | Activate your YEMTRIP account in one tap
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#EEF3F3;">
+    <tr>
+      <td align="center" style="padding:24px 12px;">
+
+        <!-- Card -->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+               style="max-width:560px; background-color:#FFFFFF; border-radius:18px; border:1px solid #E6E8E8; overflow:hidden;">
+
+          <!-- Header band: brand green gradient (solid #00A8A8 where gradients are not supported) -->
+          <tr>
+            <td align="center" bgcolor="#00A8A8"
+                style="background-color:#00A8A8; background-image:linear-gradient(135deg, #00A8A8 0%, #007A7A 100%); padding:32px 24px 28px 24px; border-radius:18px 18px 0 0;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="background-color:#F7FBFC; border-radius:50%; width:88px; height:88px;">
+                    <img src="https://yemtrip.vercel.app/email/logo.png" width="76" height="76" alt="YEMTRIP"
+                         style="display:block; width:76px; height:76px; border:0; outline:none; text-decoration:none; border-radius:50%; margin:6px;">
+                  </td>
+                </tr>
+              </table>
+              <h1 style="margin:18px 0 6px 0; font-family:'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif; font-size:26px; line-height:36px; font-weight:700; color:#FFFFFF;">
+                تهانينا 🎉 | Welcome
+              </h1>
+              <p style="margin:0; font-family:'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif; font-size:14px; line-height:22px; color:#E6F7F7;">
+                تم إنشاء حسابك في YEMTRIP<br>
+                <span dir="ltr" style="direction:ltr; unicode-bidi:embed;">Your YEMTRIP account was created</span>
+              </p>
+            </td>
+          </tr>
+
+          <!-- Arabic section -->
+          <tr>
+            <td dir="rtl" align="right"
+                style="direction:rtl; text-align:right; padding:28px 28px 20px 28px; font-family:'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif; font-size:16px; line-height:28px; color:#1E1F20;">
+              <p style="margin:0;">
+                عزيزنا <strong>{{ if .Data.full_name }}{{ .Data.full_name }}{{ else }}{{ .Email }}{{ end }}</strong>،
+                يسعدنا انضمامك إلى YEMTRIP. اضغط الزر أدناه لتفعيل حسابك.
+              </p>
+            </td>
+          </tr>
+
+          <!-- English section (light gray) -->
+          <tr>
+            <td style="padding:0 20px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                     style="background-color:#F7FBFC; border-radius:12px; border:1px solid #E6E8E8;">
+                <tr>
+                  <td dir="ltr" align="left"
+                      style="direction:ltr; text-align:left; padding:16px 18px; font-family:Arial, Helvetica, sans-serif; font-size:15px; line-height:24px; color:#3A3B3C;">
+                    Dear <strong>{{ if .Data.full_name }}{{ .Data.full_name }}{{ else }}{{ .Email }}{{ end }}</strong>,
+                    we're happy to have you on YEMTRIP. Tap the button below to activate your account.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Button -->
+          <tr>
+            <td align="center" style="padding:28px 24px 8px 24px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" bgcolor="#00A8A8" style="background-color:#00A8A8; border-radius:28px;">
+                    <a href="{{ .ConfirmationURL }}" target="_blank"
+                       style="display:inline-block; padding:16px 40px; font-family:'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif; font-size:18px; line-height:24px; font-weight:700; color:#FFFFFF; text-decoration:none; border-radius:28px;">
+                      تفعيل الحساب | Activate account
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Fallback link -->
+          <tr>
+            <td align="center" style="padding:12px 28px 4px 28px; font-family:Tahoma, Arial, sans-serif; font-size:12px; line-height:19px; color:#787979;">
+              إذا لم يعمل الزر، انسخ هذا الرابط في المتصفح:
+              <span dir="ltr" style="direction:ltr;">If the button doesn't work, open this link:</span><br>
+              <a href="{{ .ConfirmationURL }}" target="_blank" dir="ltr"
+                 style="color:#007A7A; text-decoration:underline; word-break:break-all; direction:ltr;">{{ .ConfirmationURL }}</a>
+            </td>
+          </tr>
+
+          <!-- Warning (orange) -->
+          <tr>
+            <td style="padding:20px 20px 24px 20px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                     style="background-color:#FFF6E8; border-radius:10px; border:1px solid #F5C77E;">
+                <tr>
+                  <td align="center" style="padding:12px 14px; font-family:'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif; font-size:13px; line-height:21px; color:#B45F06;">
+                    ⏳ الرابط صالح لمدة ساعة واحدة فقط. إذا لم تنشئ هذا الحساب، تجاهل هذه الرسالة.<br>
+                    <span dir="ltr" style="direction:ltr; unicode-bidi:embed;">This link is valid for 1 hour. If you didn't create this account, ignore this email.</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td align="center" style="padding:18px 24px 22px 24px; border-top:1px solid #E6E8E8; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:20px; color:#787979;">
+              <strong style="color:#564140; font-size:14px; letter-spacing:1px;">YEMTRIP</strong><br>
+              اكتشف اليمن وخطط لرحلتك | Discover Yemen and plan your trip<br>
+              <a href="https://yemtrip.vercel.app" target="_blank" style="color:#007A7A; text-decoration:none;">yemtrip.vercel.app</a>
+            </td>
+          </tr>
+        </table>
+        <!-- /Card -->
+
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

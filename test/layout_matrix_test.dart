@@ -43,6 +43,7 @@ const _routes = [
   '/settings',
   '/profile',
   '/user/u2',
+  '/activated',
 ];
 
 class _Size {

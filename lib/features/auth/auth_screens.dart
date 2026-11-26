@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -135,6 +137,92 @@ class _GuestButton extends StatelessWidget {
   }
 }
 
+/// "Your account is not activated yet" + "resend the activation email" with
+/// a visible cooldown (the server rate-limits as well).
+class ActivationNotice extends StatefulWidget {
+  const ActivationNotice({super.key, required this.email});
+
+  /// The login email field (read when the button is pressed).
+  final TextEditingController email;
+
+  @override
+  State<ActivationNotice> createState() => _ActivationNoticeState();
+}
+
+class _ActivationNoticeState extends State<ActivationNotice> {
+  Timer? _tick;
+  bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _startTicking();
+  }
+
+  void _startTicking() {
+    _tick?.cancel();
+    _tick = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return t.cancel();
+      setState(() {});
+      if (AppScope.read(context).resendSecondsLeft == 0) t.cancel();
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _resend() async {
+    setState(() => _sending = true);
+    final err = await AppScope.read(context).resendActivation(widget.email.text);
+    if (!mounted) return;
+    setState(() => _sending = false);
+    _startTicking();
+    _showMessage(context, err ?? 'resend_sent', error: err != null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final left = AppScope.of(context).resendSecondsLeft;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+      decoration: BoxDecoration(
+        color: AppColors.star.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.star.withValues(alpha: 0.6)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.mark_email_unread_outlined, color: AppColors.star, size: 22),
+              const SizedBox(width: 8),
+              Expanded(child: Text(context.tr('activation_needed_title'), style: context.text.cardTitle)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(context.tr('activation_needed_body'), style: context.text.cardLocation),
+          const SizedBox(height: 4),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: (left > 0 || _sending) ? null : _resend,
+              icon: _sending
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(left > 0 ? context.trf('resend_in', {'n': left}) : context.tr('resend_activation')),
+              style: TextButton.styleFrom(foregroundColor: context.palette.primaryDark),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, this.from});
 
@@ -150,6 +238,19 @@ class _LoginScreenState extends State<LoginScreen> {
   final _password = TextEditingController();
   bool _busy = false;
 
+  /// Shown after sign-up, or when Supabase says the email is not activated yet.
+  bool _needsActivation = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final pending = AppScope.read(context).pendingActivationEmail;
+    if (pending != null) {
+      _email.text = pending;
+      _needsActivation = true;
+    }
+  }
+
   @override
   void dispose() {
     _email.dispose();
@@ -164,6 +265,10 @@ class _LoginScreenState extends State<LoginScreen> {
     final r = await AppScope.read(context).signIn(_email.text, _password.text);
     if (!mounted) return;
     setState(() => _busy = false);
+    if (r.errorKey == 'err_email_not_confirmed') {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      return setState(() => _needsActivation = true);
+    }
     if (!r.ok) return _showMessage(context, r.errorKey!);
     context.go(safeReturnPath(widget.from) ?? '/home');
   }
@@ -201,7 +306,12 @@ class _LoginScreenState extends State<LoginScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 98),
+        if (_needsActivation) ...[
+          const SizedBox(height: 20),
+          ActivationNotice(email: _email),
+          const SizedBox(height: 28),
+        ] else
+          const SizedBox(height: 98),
         OutlineAppButton(
           label: context.tr('signup'),
           onPressed: () => context.push(authPath('/signup', from: widget.from)),

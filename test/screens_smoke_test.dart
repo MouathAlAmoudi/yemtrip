@@ -38,6 +38,7 @@ void main() {
     '/settings',
     '/profile',
     '/user/u2',
+    '/activated',
   ];
 
   for (final arabic in [true, false]) {

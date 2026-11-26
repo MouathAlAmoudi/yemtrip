@@ -27,3 +27,12 @@ String authPath(String page, {String? from}) {
   final back = safeReturnPath(from);
   return back == null ? page : Uri(path: page, queryParameters: {'from': back}).toString();
 }
+
+/// Supabase's `error_code` when an auth link failed (e.g. an expired
+/// activation link lands on "/#error=access_denied&error_code=otp_expired…").
+String? activationErrorIn(String location) {
+  if (!location.contains('error_code=') && !location.contains('error=')) return null;
+  final m = RegExp(r'error_code=([A-Za-z0-9_]{1,60})').firstMatch(location);
+  if (m != null) return m.group(1);
+  return RegExp(r'(?:^|[?&#/])error=([A-Za-z0-9_]{1,60})').firstMatch(location)?.group(1);
+}

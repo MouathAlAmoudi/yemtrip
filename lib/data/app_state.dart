@@ -84,6 +84,7 @@ class AppState extends ChangeNotifier {
     final changed = u?.id != _user?.id;
     _user = u;
     if (u != null && _guest) _setGuest(false);
+    if (u != null) pendingActivationEmail = null;
     if (!changed) return;
     _favorites.clear();
     _profile = null;
@@ -123,7 +124,45 @@ class AppState extends ChangeNotifier {
     if (backend == null) return const AuthResult(errorKey: 'err_generic');
     final r = await backend.signUp(name: name.trim(), email: email.trim(), password: password);
     if (r.ok && !r.needsEmailConfirmation) _onUser(backend.currentUser);
+    if (r.ok && r.needsEmailConfirmation) {
+      // An activation email was just sent: show the notice on login and wait
+      // before allowing a resend.
+      pendingActivationEmail = email.trim();
+      _lastResend = clock();
+    }
     return r;
+  }
+
+  // ---- Activation email (resend with a cooldown) ----
+  /// Email that still has to be activated (kept in memory only, never in the URL).
+  String? pendingActivationEmail;
+  static const resendCooldown = Duration(seconds: 60);
+
+  /// Replaceable clock for tests.
+  DateTime Function() clock = DateTime.now;
+  DateTime? _lastResend;
+
+  /// Seconds until the activation email may be sent again (0 = now).
+  int get resendSecondsLeft {
+    final last = _lastResend;
+    if (last == null) return 0;
+    final left = resendCooldown - clock().difference(last);
+    return left.isNegative ? 0 : (left.inMilliseconds / 1000).ceil();
+  }
+
+  /// Sends the activation email again. Returns an app_strings error key or
+  /// null. Refused locally during the cooldown; the server rate-limits too.
+  Future<String?> resendActivation(String email) async {
+    final backend = _backend;
+    final clean = email.trim();
+    if (backend == null) return 'err_generic';
+    if (clean.isEmpty) return 'err_fill_fields';
+    if (resendSecondsLeft > 0) return 'resend_wait';
+    _lastResend = clock();
+    final r = await backend.resendConfirmation(clean);
+    if (r.ok) pendingActivationEmail = clean;
+    notifyListeners();
+    return r.errorKey;
   }
 
   Future<void> signOut() async {

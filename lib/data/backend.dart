@@ -28,6 +28,9 @@ abstract class Backend {
   Future<AuthResult> signUp({required String name, required String email, required String password});
   Future<void> signOut();
 
+  /// Sends the activation email again (Supabase also rate-limits this).
+  Future<AuthResult> resendConfirmation(String email);
+
   /// The signed-in user's profile (name, picture, banner). Null when signed out.
   Future<Profile?> fetchProfile();
 
