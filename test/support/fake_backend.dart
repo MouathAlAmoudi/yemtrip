@@ -93,6 +93,111 @@ class FakeBackend implements Backend {
     kind == ProfileImageKind.avatar ? avatarUrl = null : bannerUrl = null;
   }
 
+  // ---- Reviews: same owner rule as the RLS policies ----
+  final List<Review> reviewsDb = [];
+  bool failReviews = false;
+  int _nextReviewId = 1;
+
+  /// Adds a review by someone else (for tests).
+  Review addOtherReview(String placeId, {String userId = 'u2', String name = 'سالم', int rating = 4, String? comment}) {
+    final now = DateTime.now();
+    final r = Review(
+      id: _nextReviewId++,
+      userId: userId,
+      placeType: fixtureCatalog().placeOrNull(placeId)!.type,
+      placeId: placeId,
+      rating: rating,
+      comment: comment,
+      createdAt: now,
+      updatedAt: now,
+      authorName: name,
+    );
+    reviewsDb.insert(0, r);
+    return r;
+  }
+
+  @override
+  Future<List<Review>> fetchReviews(PlaceType type, String id, {int limit = 100}) async {
+    if (failReviews) throw Exception('offline');
+    return reviewsDb.where((r) => r.placeType == type && r.placeId == id).take(limit).toList();
+  }
+
+  @override
+  Future<List<Review>> fetchUserReviews(String userId, {int limit = 100}) async {
+    if (failReviews) throw Exception('offline');
+    return reviewsDb.where((r) => r.userId == userId).take(limit).toList();
+  }
+
+  @override
+  Future<void> saveReview({
+    required PlaceType type,
+    required String id,
+    required int rating,
+    String? comment,
+    int? existingId,
+  }) async {
+    if (failReviews) throw Exception('offline');
+    if (!signedIn) throw Exception('401');
+    final text = (comment ?? '').trim();
+    final now = DateTime.now();
+    if (existingId != null) {
+      final i = reviewsDb.indexWhere((r) => r.id == existingId && r.userId == demo.id); // RLS: own rows only
+      if (i < 0) return; // like PostgREST: 0 rows updated
+      final old = reviewsDb[i];
+      reviewsDb[i] = Review(
+        id: old.id,
+        userId: old.userId,
+        placeType: old.placeType,
+        placeId: old.placeId,
+        rating: rating,
+        comment: text.isEmpty ? null : text,
+        createdAt: old.createdAt,
+        updatedAt: now.add(const Duration(minutes: 1)),
+        authorName: old.authorName,
+        authorAvatarUrl: old.authorAvatarUrl,
+      );
+      return;
+    }
+    if (reviewsDb.any((r) => r.userId == demo.id && r.placeType == type && r.placeId == id)) {
+      throw Exception('duplicate key (23505)');
+    }
+    reviewsDb.insert(
+      0,
+      Review(
+        id: _nextReviewId++,
+        userId: demo.id,
+        placeType: type,
+        placeId: id,
+        rating: rating,
+        comment: text.isEmpty ? null : text,
+        createdAt: now,
+        updatedAt: now,
+        authorName: profileName,
+        authorAvatarUrl: avatarUrl,
+      ),
+    );
+  }
+
+  @override
+  Future<void> deleteReview(int id) async {
+    if (failReviews) throw Exception('offline');
+    reviewsDb.removeWhere((r) => r.id == id && r.userId == demo.id); // RLS: own rows only
+  }
+
+  @override
+  Future<(double?, int)> fetchPlaceRating(PlaceType type, String id) async {
+    final list = reviewsDb.where((r) => r.placeType == type && r.placeId == id).toList();
+    if (list.isEmpty) return (null, 0);
+    final avg = list.map((r) => r.rating).reduce((a, b) => a + b) / list.length;
+    return ((avg * 10).round() / 10, list.length);
+  }
+
+  @override
+  Future<Profile?> fetchPublicProfile(String userId) async {
+    final r = reviewsDb.where((r) => r.userId == userId).firstOrNull;
+    return r == null ? null : Profile(id: userId, name: r.authorName, avatarUrl: r.authorAvatarUrl);
+  }
+
   @override
   Future<Set<String>> fetchFavorites() async => {...favoritesDb};
 

@@ -33,12 +33,12 @@ void main() {
         'area_ar': 'المكلا', 'area_en': 'Mukalla', 'category': 'sea_trip', 'category_ar': 'رحلة بحرية',
         'category_en': 'Sea trip', 'images': ['assets/images/a.jpg', 'assets/images/b.jpg'],
         'large_image': null, 'lat': 14.5, 'lng': 49.1, 'approx_location': false, 'is_featured': true,
-        'rating': 4.7, 'reviews_count': 32, 'price_yer': 15000, 'interests': ['beach'],
+        'price_yer': 15000, 'interests': ['beach'],
         'description_ar': 'وصف', 'description_en': 'desc', 'date_label_ar': 'كل جمعة', 'date_label_en': 'Every Friday',
       }, PlaceType.event, city);
       expect(p.image, 'assets/images/a.jpg');
       expect(p.gallery, hasLength(2));
-      expect(p.rating, 4.7);
+      expect(p.rating, isNull, reason: 'ratings come only from place_ratings');
       expect(p.featured, isTrue);
       expect(p.date!.en, 'Every Friday');
       expect(p.category.ar, 'رحلة بحرية');
@@ -47,7 +47,7 @@ void main() {
     test('a new place without photo or rating', () {
       final p = SupabaseBackend.placeFromRow({
         'id': 'x', 'name_ar': 'س', 'name_en': 'X', 'city_id': 'taiz', 'category': 'history',
-        'images': <String>[], 'lat': 13, 'lng': 44, 'rating': null, 'reviews_count': 0,
+        'images': <String>[], 'lat': 13, 'lng': 44,
       }, PlaceType.landmark, city);
       expect(p.image, city.image, reason: 'falls back to the city photo');
       expect(p.rating, isNull);

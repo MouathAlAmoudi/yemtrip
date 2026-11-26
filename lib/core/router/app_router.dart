@@ -97,6 +97,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/favorites', builder: (_, _) => _gated(const FavoritesScreen())),
     GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
     GoRoute(path: '/profile', builder: (_, _) => const MyProfileScreen()),
+    GoRoute(path: '/user/:id', builder: (_, s) => _gated(PublicProfileScreen(userId: s.pathParameters['id']!))),
   ],
   errorBuilder: (_, _) => const Scaffold(body: Center(child: Text('404'))),
 );

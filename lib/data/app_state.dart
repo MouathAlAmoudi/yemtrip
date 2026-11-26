@@ -238,6 +238,77 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ---- Reviews ----
+  /// Goes up after every add/edit/delete, so lists can reload.
+  int _reviewsVersion = 0;
+  int get reviewsVersion => _reviewsVersion;
+
+  Future<List<Review>> reviewsFor(Place place) async {
+    final backend = _backend;
+    if (backend == null) return const [];
+    return backend.fetchReviews(place.type, place.id);
+  }
+
+  /// Reviews by [userId] (default: me), only for places that still exist.
+  Future<List<Review>> reviewsBy(String? userId) async {
+    final backend = _backend;
+    final id = userId ?? _user?.id;
+    if (backend == null || id == null) return const [];
+    final all = await backend.fetchUserReviews(id);
+    return [for (final r in all) if (placeById(r.placeId) != null) r];
+  }
+
+  Future<Profile?> publicProfile(String userId) async => _backend?.fetchPublicProfile(userId);
+
+  /// Adds or edits the signed-in user's review. Returns an app_strings error
+  /// key, or null on success. The server checks the owner (RLS) and limits.
+  Future<String?> saveReview(Place place, int rating, String? comment, {Review? existing}) async {
+    final backend = _backend;
+    if (backend == null || !isSignedIn) return 'review_need_account';
+    if (rating < 1 || rating > 5) return 'review_pick_stars';
+    if ((comment ?? '').trim().length > Review.maxComment) return 'review_too_long';
+    try {
+      await backend.saveReview(
+          type: place.type, id: place.id, rating: rating, comment: comment, existingId: existing?.id);
+    } catch (e) {
+      debugPrint('saveReview failed: $e');
+      return '$e'.contains('23505') ? 'review_exists' : 'review_save_failed';
+    }
+    await _refreshRating(place);
+    return null;
+  }
+
+  Future<bool> deleteReview(Place place, Review review) async {
+    final backend = _backend;
+    if (backend == null || !isSignedIn) return false;
+    try {
+      await backend.deleteReview(review.id);
+    } catch (e) {
+      debugPrint('deleteReview failed: $e');
+      return false;
+    }
+    await _refreshRating(place);
+    return true;
+  }
+
+  /// Reloads one place's average + count and tells the lists to reload.
+  Future<void> _refreshRating(Place place) async {
+    _reviewsVersion++;
+    try {
+      final (avg, count) = await _backend!.fetchPlaceRating(place.type, place.id);
+      final current = placeById(place.id);
+      if (current != null) {
+        _catalog = Catalog(
+          cities: _catalog.cities,
+          places: [for (final p in _catalog.places) p.id == place.id ? current.withRating(avg, count) : p],
+        );
+      }
+    } catch (e) {
+      debugPrint('refreshRating failed: $e');
+    }
+    notifyListeners();
+  }
+
   // ---- Favorites (saved in Supabase per user) ----
   final Set<String> _favorites = {};
   Set<String> get favorites => Set.unmodifiable(_favorites);

@@ -37,6 +37,7 @@ void main() {
     '/favorites',
     '/settings',
     '/profile',
+    '/user/u2',
   ];
 
   for (final arabic in [true, false]) {

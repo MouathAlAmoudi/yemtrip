@@ -10,6 +10,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/app_state.dart';
 import '../../data/models.dart';
 import '../../widgets/common.dart';
+import '../reviews/reviews_widgets.dart';
 import '../../widgets/user_media.dart';
 
 /// "ملفي الشخصي": banner, picture, name (editable) and the user's reviews.
@@ -137,12 +138,65 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
           const SizedBox(height: 28),
           Text(context.tr('my_reviews'), style: context.text.detailSection),
           const SizedBox(height: 8),
-          EmptyState(
-            icon: Icons.rate_review_outlined,
-            title: context.tr('my_reviews_empty'),
-            body: context.tr('my_reviews_empty_body'),
-          ),
+          UserReviewsList(emptyTitle: context.tr('my_reviews_empty'), emptyBody: context.tr('my_reviews_empty_body')),
         ],
+      ),
+    );
+  }
+}
+
+/// Another user's public page: banner, picture, name and their reviews.
+/// Never shows the email (the `public_profiles` view has no such column).
+class PublicProfileScreen extends StatefulWidget {
+  const PublicProfileScreen({super.key, required this.userId});
+  final String userId;
+
+  @override
+  State<PublicProfileScreen> createState() => _PublicProfileScreenState();
+}
+
+class _PublicProfileScreenState extends State<PublicProfileScreen> {
+  late Future<Profile?> _profile = _fetch();
+
+  Future<Profile?> _fetch() => AppScope.read(context).publicProfile(widget.userId);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: SimpleBar(title: context.tr('public_profile')),
+      body: FutureBuilder<Profile?>(
+        future: _profile,
+        builder: (context, snap) {
+          if (snap.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snap.hasError) {
+            return EmptyState(
+              icon: Icons.wifi_off_rounded,
+              title: context.tr('profile_load_failed'),
+              action: TextButton.icon(
+                onPressed: () => setState(() => _profile = _fetch()),
+                icon: const Icon(Icons.refresh_rounded),
+                label: Text(context.tr('retry')),
+              ),
+            );
+          }
+          final p = snap.data;
+          if (p == null) {
+            return EmptyState(icon: Icons.person_off_outlined, title: context.tr('profile_not_found'));
+          }
+          final name = (p.name?.trim().isNotEmpty ?? false) ? p.name!.trim() : context.tr('reviewer_anonymous');
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.page, 24, AppSpacing.page, 40),
+            children: [
+              ProfileHeaderCard(name: name, avatarUrl: p.avatarUrl, bannerUrl: p.bannerUrl),
+              const SizedBox(height: 28),
+              Text(context.tr('their_reviews'), style: context.text.detailSection),
+              const SizedBox(height: 8),
+              UserReviewsList(userId: p.id, emptyTitle: context.tr('no_reviews_user')),
+            ],
+          );
+        },
       ),
     );
   }

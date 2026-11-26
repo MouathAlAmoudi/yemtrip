@@ -41,6 +41,27 @@ abstract class Backend {
   /// Clears the picture or banner (back to the empty state).
   Future<void> removeProfileImage(ProfileImageKind kind);
 
+  // ---- Reviews (RLS: everyone reads, owners write) ----
+
+  /// Reviews of one place, newest first (at most [limit]).
+  Future<List<Review>> fetchReviews(PlaceType type, String id, {int limit = 100});
+
+  /// Reviews written by one user, newest first.
+  Future<List<Review>> fetchUserReviews(String userId, {int limit = 100});
+
+  /// Adds the signed-in user's review of a place, or updates it when
+  /// [existingId] is given. [comment] null/blank = stars only.
+  Future<void> saveReview({required PlaceType type, required String id, required int rating, String? comment, int? existingId});
+
+  Future<void> deleteReview(int id);
+
+  /// Average and count of one place's reviews (count 0 → rating null).
+  Future<(double?, int)> fetchPlaceRating(PlaceType type, String id);
+
+  /// Public profile (name, picture, banner — no email) of a user who wrote a
+  /// review. Null when there is none.
+  Future<Profile?> fetchPublicProfile(String userId);
+
   /// Ids of the user's favorite places.
   Future<Set<String>> fetchFavorites();
   Future<void> addFavorite(PlaceType type, String id);

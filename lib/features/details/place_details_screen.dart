@@ -6,7 +6,7 @@ import '../../core/maps/maps_link.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/app_state.dart';
 import '../../data/models.dart';
-import '../../data/sample_reviews.dart';
+import '../reviews/reviews_widgets.dart';
 import '../../widgets/common.dart';
 import '../../widgets/app_icon.dart';
 import '../map/map_screen.dart';
@@ -54,25 +54,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 PlaceMapPreview(place: place),
                 const SizedBox(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        state.isArabic
-                            ? '(${place.reviewsCount}) ${context.tr('reviews')}'
-                            : '${place.reviewsCount} ${context.tr('reviews')}',
-                        style: context.text.detailSection,
-                      ),
-                    ),
-                    if (place.rating case final r?) ...[
-                      Text(r.toStringAsFixed(r % 1 == 0 ? 0 : 1), style: context.text.ratingBig),
-                      const SizedBox(width: 4),
-                      const AppIcon(AppIcons.star, size: 20),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 24),
-                for (final r in sampleReviews) _ReviewTile(review: r),
+                ReviewsSection(key: ValueKey('reviews-${place.id}'), place: place),
               ],
             ),
           ),
@@ -230,42 +212,6 @@ class _Gallery extends StatelessWidget {
                     ),
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _ReviewTile extends StatelessWidget {
-  const _ReviewTile({required this.review});
-  final Review review;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipOval(child: Image.asset(review.avatar, width: 40, height: 40, fit: BoxFit.cover)),
-          const SizedBox(width: 15),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: Text(review.name.of(context), style: context.text.reviewName)),
-                    Text(context.tr('today'), style: context.text.reviewDate),
-                  ],
-                ),
-                const SizedBox(height: 5),
-                const AppIcon(AppIcons.starsRow, width: 90, height: 14),
-                const SizedBox(height: 11),
-                Text(review.text.of(context), style: context.text.reviewText),
-              ],
-            ),
-          ),
         ],
       ),
     );

@@ -42,6 +42,7 @@ const _routes = [
   '/favorites',
   '/settings',
   '/profile',
+  '/user/u2',
 ];
 
 class _Size {

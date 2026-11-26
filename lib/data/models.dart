@@ -14,12 +14,39 @@ class City {
   final double lng;
 }
 
+/// A user's review of a place (table `reviews`, read through `review_feed`).
 class Review {
-  const Review({required this.name, required this.avatar, required this.text, this.stars = 5});
-  final LText name;
-  final String avatar;
-  final LText text;
-  final int stars;
+  const Review({
+    required this.id,
+    required this.userId,
+    required this.placeType,
+    required this.placeId,
+    required this.rating,
+    this.comment,
+    required this.createdAt,
+    required this.updatedAt,
+    this.authorName,
+    this.authorAvatarUrl,
+  });
+
+  final int id;
+  final String userId;
+  final PlaceType placeType;
+  final String placeId;
+
+  /// 1–5 stars.
+  final int rating;
+  final String? comment;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  /// Public name and picture of the author (never the email).
+  final String? authorName;
+  final String? authorAvatarUrl;
+
+  bool get edited => updatedAt.difference(createdAt).inSeconds > 5;
+
+  static const maxComment = 500;
 }
 
 class Place {
@@ -60,7 +87,7 @@ class Place {
   final String image;
   final String? largeImage;
   final List<String> gallery;
-  /// Null for new places that have no ratings yet.
+  /// Average of the real reviews (view `place_ratings`); null = no reviews yet ("New").
   final double? rating;
   final int reviewsCount;
   final bool featured;
@@ -70,6 +97,28 @@ class Place {
   final List<String> interests;
 
   String get heroImage => largeImage ?? image;
+
+  /// Same place with the rating from the real reviews (null = no reviews: "New").
+  Place withRating(double? rating, int count) => Place(
+        id: id,
+        type: type,
+        name: name,
+        cityId: cityId,
+        area: area,
+        category: category,
+        lat: lat,
+        lng: lng,
+        approxLocation: approxLocation,
+        image: image,
+        largeImage: largeImage,
+        gallery: gallery,
+        rating: count == 0 ? null : rating,
+        reviewsCount: count,
+        featured: featured,
+        description: description,
+        date: date,
+        interests: interests,
+      );
 }
 
 /// The signed-in user (Supabase Auth).

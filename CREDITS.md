@@ -44,7 +44,7 @@ All photos below are free-licensed and were downloaded from Wikimedia Commons (r
 
 These images come from the project's own Figma file (page "YEMTRIP") and are not from Wikimedia Commons. **Check that you have the rights to publish them** (or replace them with official photos) before release:
 
-`onboarding1.jpg`, `hotel_nesto.jpg`, `hotel_view.jpg`, `hotel_ramada.jpg`, `hotel_royal.jpg`, `event_comedy.jpg`, `event_beach.jpg`, `socotra_beach.jpg` (Shu'ab beach — no free photo found on Commons), `city_all.jpg`, `avatar.jpg`, `reviewer1.jpg`, `reviewer2.jpg`.
+`onboarding1.jpg`, `hotel_nesto.jpg`, `hotel_view.jpg`, `hotel_ramada.jpg`, `hotel_royal.jpg`, `event_comedy.jpg`, `event_beach.jpg`, `socotra_beach.jpg` (Shu'ab beach — no free photo found on Commons), `city_all.jpg`. (The sample avatar and reviewer photos were removed with the fake reviews.)
 
 ## Map data and tiles
 

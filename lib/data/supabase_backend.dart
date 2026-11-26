@@ -22,15 +22,32 @@ class SupabaseBackend implements Backend {
       _db.from('landmarks').select().order('is_featured', ascending: false).order('id'),
       _db.from('hotels').select().order('is_featured', ascending: false).order('id'),
       _db.from('events').select().order('is_featured', ascending: false).order('id'),
+      _db.from('place_ratings').select(),
     ]);
     final cities = results[0].map(cityFromRow).toList();
     final byId = {for (final c in cities) c.id: c};
     Place place(Map<String, dynamic> r, PlaceType t) => placeFromRow(r, t, byId[r['city_id']]);
-    return Catalog(cities: cities, places: [
-      for (final r in results[1]) place(r, PlaceType.landmark),
-      for (final r in results[2]) place(r, PlaceType.hotel),
-      for (final r in results[3]) place(r, PlaceType.event),
-    ]);
+    return Catalog(
+      cities: cities,
+      places: applyRatings([
+        for (final r in results[1]) place(r, PlaceType.landmark),
+        for (final r in results[2]) place(r, PlaceType.hotel),
+        for (final r in results[3]) place(r, PlaceType.event),
+      ], results[4]),
+    );
+  }
+
+  /// Puts the real review averages (`place_ratings` rows) on the places;
+  /// places without reviews get no rating ("New").
+  static List<Place> applyRatings(List<Place> places, List<Map<String, dynamic>> rows) {
+    final byKey = {for (final r in rows) '${r['item_type']}/${r['item_id']}': r};
+    return [
+      for (final p in places)
+        if (byKey['${p.type.name}/${p.id}'] case final r?)
+          p.withRating((r['avg_rating'] as num?)?.toDouble(), (r['reviews_count'] as num?)?.toInt() ?? 0)
+        else
+          p.withRating(null, 0),
+    ];
   }
 
   static City cityFromRow(Map<String, dynamic> r) => City(
@@ -60,8 +77,6 @@ class SupabaseBackend implements Backend {
       image: images.isNotEmpty ? images.first : (city?.image ?? Img.cityAll),
       largeImage: r['large_image'] as String?,
       gallery: images.length > 1 ? images : const [],
-      rating: (r['rating'] as num?)?.toDouble(),
-      reviewsCount: (r['reviews_count'] as int?) ?? 0,
       featured: (r['is_featured'] as bool?) ?? false,
       description: LText((r['description_ar'] as String?) ?? '', (r['description_en'] as String?) ?? ''),
       date: (dateAr ?? dateEn) == null ? null : LText(dateAr ?? dateEn!, dateEn ?? dateAr!),
@@ -193,6 +208,97 @@ class SupabaseBackend implements Backend {
     try {
       await _db.storage.from(mediaBucket).remove([path]);
     } catch (_) {}
+  }
+
+  // ---------- Reviews (RLS: everyone reads; owners add/edit/delete) ----------
+  static const _feedColumns =
+      'id, user_id, item_type, item_id, rating, comment, created_at, updated_at, author_name, author_avatar_path';
+
+  Review reviewFromRow(Map<String, dynamic> r) => parseReview(r, _publicUrl(r['author_avatar_path'] as String?));
+
+  static Review parseReview(Map<String, dynamic> r, String? avatarUrl) => Review(
+        id: (r['id'] as num).toInt(),
+        userId: r['user_id'] as String,
+        placeType: PlaceType.values.firstWhere((t) => t.name == r['item_type'], orElse: () => PlaceType.landmark),
+        placeId: r['item_id'] as String,
+        rating: (r['rating'] as num).toInt().clamp(1, 5),
+        comment: r['comment'] as String?,
+        createdAt: DateTime.tryParse(r['created_at'] as String? ?? '')?.toLocal() ?? DateTime.now(),
+        updatedAt: DateTime.tryParse(r['updated_at'] as String? ?? '')?.toLocal() ?? DateTime.now(),
+        authorName: r['author_name'] as String?,
+        authorAvatarUrl: avatarUrl,
+      );
+
+  @override
+  Future<List<Review>> fetchReviews(PlaceType type, String id, {int limit = 100}) async {
+    final rows = await _db
+        .from('review_feed')
+        .select(_feedColumns)
+        .eq('item_type', type.name)
+        .eq('item_id', id)
+        .order('created_at', ascending: false)
+        .limit(limit);
+    return [for (final r in rows) reviewFromRow(r)];
+  }
+
+  @override
+  Future<List<Review>> fetchUserReviews(String userId, {int limit = 100}) async {
+    final rows = await _db
+        .from('review_feed')
+        .select(_feedColumns)
+        .eq('user_id', userId)
+        .order('created_at', ascending: false)
+        .limit(limit);
+    return [for (final r in rows) reviewFromRow(r)];
+  }
+
+  @override
+  Future<void> saveReview({
+    required PlaceType type,
+    required String id,
+    required int rating,
+    String? comment,
+    int? existingId,
+  }) async {
+    final text = (comment ?? '').trim();
+    final values = {'rating': rating, 'comment': text.isEmpty ? null : text};
+    if (existingId != null) {
+      // RLS lets this touch only the user's own row.
+      await _db.from('reviews').update(values).eq('id', existingId);
+    } else {
+      await _db.from('reviews').insert({'item_type': type.name, 'item_id': id, ...values});
+    }
+  }
+
+  @override
+  Future<void> deleteReview(int id) => _db.from('reviews').delete().eq('id', id);
+
+  @override
+  Future<(double?, int)> fetchPlaceRating(PlaceType type, String id) async {
+    final row = await _db
+        .from('place_ratings')
+        .select('avg_rating, reviews_count')
+        .eq('item_type', type.name)
+        .eq('item_id', id)
+        .maybeSingle();
+    final count = (row?['reviews_count'] as num?)?.toInt() ?? 0;
+    return (count == 0 ? null : (row?['avg_rating'] as num?)?.toDouble(), count);
+  }
+
+  @override
+  Future<Profile?> fetchPublicProfile(String userId) async {
+    final row = await _db
+        .from('public_profiles')
+        .select('id, full_name, avatar_path, banner_path')
+        .eq('id', userId)
+        .maybeSingle();
+    if (row == null) return null;
+    return Profile(
+      id: row['id'] as String,
+      name: row['full_name'] as String?,
+      avatarUrl: _publicUrl(row['avatar_path'] as String?),
+      bannerUrl: _publicUrl(row['banner_path'] as String?),
+    );
   }
 
   // ---------- Favorites (RLS: owner only) ----------

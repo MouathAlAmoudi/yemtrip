@@ -4,10 +4,12 @@ library;
 /// Onboarding, login and sign-up: only for signed-out users.
 const publicPaths = {'/onboarding', '/login', '/signup'};
 
-/// What a guest (no account) may open: browsing, details, map, search, settings.
+/// What a guest (no account) may open: browsing, details (with reviews),
+/// public profiles, map, search, settings.
 bool guestCanOpen(String path) =>
     const {'/home', '/landmarks', '/hotels', '/events', '/account', '/search', '/map', '/settings'}.contains(path) ||
-    path.startsWith('/place/');
+    path.startsWith('/place/') ||
+    path.startsWith('/user/');
 
 /// A safe in-app path to go back to after login/sign-up, or null.
 /// Refuses anything that is not a plain app path (no "//host", no scheme,
