@@ -35,6 +35,15 @@ class FakeBackend implements Backend {
   Duration agentDelay;
   final List<Map<String, dynamic>> agentCalls = [];
   final List<ChatEntry> chatDb = [];
+
+  /// When set, fetchFavorites waits for it (to check that user data loads in parallel).
+  Completer<void>? holdFavorites;
+  int profileCalls = 0;
+  int tripsCalls = 0;
+  int traceCalls = 0;
+
+  /// When true, loading a trip's trace fails.
+  bool failTrace = false;
   final _users = StreamController<AppUser?>.broadcast();
 
   /// Signs in like a user who has not opened the activation email yet.
@@ -82,8 +91,10 @@ class FakeBackend implements Backend {
   final List<(ProfileImageKind, int)> uploads = [];
 
   @override
-  Future<Profile?> fetchProfile() async =>
-      signedIn ? Profile(id: demo.id, name: profileName, avatarUrl: avatarUrl, bannerUrl: bannerUrl) : null;
+  Future<Profile?> fetchProfile() async {
+    profileCalls++;
+    return signedIn ? Profile(id: demo.id, name: profileName, avatarUrl: avatarUrl, bannerUrl: bannerUrl) : null;
+  }
 
   @override
   Future<void> updateProfileName(String name) async {
@@ -212,7 +223,10 @@ class FakeBackend implements Backend {
   }
 
   @override
-  Future<Set<String>> fetchFavorites() async => {...favoritesDb};
+  Future<Set<String>> fetchFavorites() async {
+    await holdFavorites?.future;
+    return {...favoritesDb};
+  }
 
   @override
   Future<void> addFavorite(PlaceType type, String id) async {
@@ -241,7 +255,21 @@ class FakeBackend implements Backend {
   }
 
   @override
-  Future<List<SavedTrip>> fetchTrips() async => [for (final r in tripsDb) SavedTrip.fromRow(r)];
+  Future<List<SavedTrip>> fetchTrips() async {
+    tripsCalls++;
+    // Like SupabaseBackend: the list leaves out the trace.
+    return [
+      for (final r in tripsDb) SavedTrip.fromRow({...r}..remove('agent_trace_json')),
+    ];
+  }
+
+  @override
+  Future<List<TraceStep>> fetchTripTrace(String id) async {
+    traceCalls++;
+    if (failTrace) throw Exception('offline');
+    final row = tripsDb.firstWhere((r) => r['id'] == id, orElse: () => const {});
+    return parseTrace(row['agent_trace_json']);
+  }
 
   @override
   Future<void> deleteTrip(String id) async => tripsDb.removeWhere((r) => r['id'] == id);

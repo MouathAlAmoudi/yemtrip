@@ -384,10 +384,16 @@ class SupabaseBackend implements Backend {
   Future<List<SavedTrip>> fetchTrips() async {
     final rows = await _db
         .from('trips')
-        .select('id, created_at, request, plan_json, agent_trace_json')
+        .select('id, created_at, request, plan_json')
         .order('created_at', ascending: false)
         .limit(50);
     return [for (final r in rows) SavedTrip.fromRow(r)];
+  }
+
+  @override
+  Future<List<TraceStep>> fetchTripTrace(String id) async {
+    final row = await _db.from('trips').select('agent_trace_json').eq('id', id).maybeSingle();
+    return parseTrace(row?['agent_trace_json']);
   }
 
   @override

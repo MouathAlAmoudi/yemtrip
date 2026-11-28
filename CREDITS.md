@@ -4,7 +4,7 @@ Third-party content used in YemTrip and its license.
 
 ## Photos — Wikimedia Commons
 
-All photos below are free-licensed and were downloaded from Wikimedia Commons (resized and re-encoded as JPEG; no other changes). CC BY / CC BY-SA licenses require this attribution; CC BY-SA also requires that modified versions be shared under the same license.
+All photos below are free-licensed and were downloaded from Wikimedia Commons (resized and re-encoded as JPEG — full photos ≤ 1600 px plus small thumbnails in `assets/images/thumb/`; no other changes). CC BY / CC BY-SA licenses require this attribution; CC BY-SA also requires that modified versions be shared under the same license.
 
 | File in `assets/images/` | Used for | Original | Author | License |
 |---|---|---|---|---|

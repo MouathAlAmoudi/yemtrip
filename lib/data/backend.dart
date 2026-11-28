@@ -76,8 +76,12 @@ abstract class Backend {
   /// parsed reply. Throws [AgentException] with a friendly error kind.
   Future<AgentResult> askAgents(Map<String, dynamic> body);
 
-  /// The user's saved plans (`trips`), newest first.
+  /// The user's saved plans (`trips`), newest first, without the agent trace
+  /// (it is the biggest column and only the trip details need it).
   Future<List<SavedTrip>> fetchTrips();
+
+  /// The agent trace of one saved plan (shown in the trip details).
+  Future<List<TraceStep>> fetchTripTrace(String id);
   Future<void> deleteTrip(String id);
 
   /// Chat history (`chat_messages`), oldest first, only after [since] when given.

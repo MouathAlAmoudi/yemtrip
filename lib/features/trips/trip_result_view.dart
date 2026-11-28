@@ -76,6 +76,7 @@ class TripResultSlivers extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final state = AppScope.of(context);
     final r = trip.result;
     final plan = r.plan;
     final prep = r.prep;
@@ -120,7 +121,11 @@ class TripResultSlivers extends StatelessWidget {
         _TipsSection(prep: prep),
       ],
       const SizedBox(height: 16),
-      AgentsTimeline(result: r),
+      AgentsTimeline(
+        result: r,
+        loading: state.traceLoading(trip.id),
+        onRetry: state.traceFailed(trip.id) ? () => state.loadTripTrace(trip.id) : null,
+      ),
       const SizedBox(height: 24),
     ];
     return SliverPadding(

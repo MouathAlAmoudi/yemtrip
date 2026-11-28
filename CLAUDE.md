@@ -39,13 +39,14 @@ lib/
   core/l10n/app_strings.dart  all UI strings [ar, en] → context.tr('key'); LText for bilingual data
   core/router/app_router.dart, access.dart (guest-allowed routes, safe `?from=` return path)
   core/media/image_prep.dart  center-crop + resize + JPEG for avatar (512²) / banner (1500×500)
+  core/media/asset_variants.dart  picks `assets/images/thumb/` for small image boxes + decode size for full photos
   core/location/            geolocator wrapper (permission + friendly errors)
   core/maps/maps_link.dart  Google Maps links
   data/                     models (Place, Profile…), place_filter (city+category+min rating), agent_models (agents reply, SavedTrip, ChatEntry, AgentException), catalog (content + Img), backend + supabase_backend, app_state, sample_reviews
   features/<screen>/        onboarding, auth, home, landmarks (shared list screen), details, chat, account, profile (My profile + ProfileHeaderCard), trips, map, search
   features/yemai/           agent UI shared by chat + trips: agent_ui (agent names/icons/colors, progress, errors, RichAnswer), agents_timeline
   widgets/                  reusable widgets (top bar, bottom nav, cards, buttons, logo, map, pattern band, filter chips, user_media = UserAvatar/ProfileBanner/full-screen viewer, account_gate = "create an account" sheet…)
-assets/ images (HD photos), icons (Figma SVGs), logo (logo.svg), google_fonts
+assets/ images (photos ≤ 1600 px + `images/thumb/` 360 px short side, made by `test/tool_image_gen_test.dart`), icons (Figma SVGs), logo (logo.svg), google_fonts
 design/  Figma PNG exports + logo.svg (source of truth for visuals)
 tool/app_icon/  PNG sources for the launcher icon; tool/build_web.ps1  safe web build; tool/deploy_web.ps1  build + Vercel production deploy
 test/    smoke test of every screen (AR+EN), layout matrix (360/tablet, light/dark, big text), agents, location, map links, theme, Supabase parsing/auth/favorites (fake backend; fixtures in test/support)
@@ -57,7 +58,7 @@ CREDITS.md  photo/map/font licenses — keep updated
 - Never hard-code neutral colors: use `context.palette.*` and `context.text.*` so light/dark both work. Text styles come from Figma (IBM Plex Sans Arabic; Urbanist for the wordmark). Don't change fonts.
 - Arabic RTL first: use `EdgeInsetsDirectional`/`AlignmentDirectional`; every string in both languages.
 - Dark mode: Light / Dark / System toggle in Settings, saved with shared_preferences.
-- Images: HD, `BoxFit.cover`, free-licensed (Wikimedia Commons) and listed in CREDITS.md.
+- Images: `BoxFit.cover`, free-licensed (Wikimedia Commons) and listed in CREDITS.md. Always show them with `AppImage` (it picks the thumbnail for small boxes). New/changed photo → run the image tool (see Commands) and give a changed photo a new file name (the web caches images for 1 week).
 - Logo: only via `YemtripLogo` widget (`assets/logo/logo.svg`).
 - **Flat design, no shadows or elevation anywhere** (light + dark). Cards get a 1px border: `context.palette.cardOutline` / `cardBorder` (#E6E8E8 light, #2A3536 dark). Never add BoxShadow or elevation.
 - Small product-style cards, filters as pill chips, bottom nav: Home, Landmarks, Hotels, Events, Account.
@@ -146,6 +147,14 @@ Rules: answer in Arabic by default, English if the user writes in English. Save 
 - **Batch 2 done (2026-11-28)**, migration `20261128000000_security_batch2.sql` (applied with `db query`): `web/vercel.json` sends CSP (self + Supabase + gstatic CanvasKit + OSM tiles + Google Fonts + Open-Meteo + Wikimedia; `frame-ancestors 'none'`), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy (geolocation=self only). **Adding a new external host (images, API, fonts) needs a CSP update in `web/vercel.json`.** Storage `profile-media`: no public listing (read = own folder), upload only `<uid>/(avatar|banner)-<ms>.jpg`, max 6 files per user via `private.profile_media_count()` (a storage policy cannot query storage.objects itself), no update policy. Size checks: trips request ≤ 16 KB, plan/trace ≤ 256 KB; chat role user|assistant only, content 1–8000; favorites item_id 1–80. Grants are exact (content: select; profiles: select + insert/update (id, full_name, avatar_path, banner_path); favorites: select/delete + insert(item_type, item_id); trips: select/delete + insert(request, plan_json, agent_trace_json); chat_messages: select + insert(role, content)); default privileges for new tables are revoked, so **every new table needs explicit grants**. `profiles.avatar_url` dropped; `handle_new_user` trims the name to 60; sign-up refuses > 60 chars (`err_name_too_long`). F13 (resend limit) = dashboard settings only (see report §7).
 - Still open: F7 at APK time; F13/F4 dashboard settings. F5 done (2026-11-28): demo password rotated (old one refused), stored only in git-ignored `DEMO_ACCOUNT.txt`. Dashboard steps for the owner: minimum password length 8, check the Gemini key restriction.
 
+## Performance (audit + batch 1, 2026-11-28: `docs/audits/performance_report.md`)
+- Photos: full ≤ 1600 px, thumbnails `assets/images/thumb/<name>.jpg` (shorter side 360). `AppImage` uses the thumbnail when (longer box side × dpr) ≤ 360, else the full photo through `ResizeImage` (fit in a square of 2 × needed px); flat `palette.border` while loading; missing thumbnail → full photo. `test/performance_test.dart` fails if a photo has no thumbnail or is > 1600 px.
+- `web/vercel.json`: images, fonts, icons, logo and `assets/fonts|packages` → `max-age=604800, stale-while-revalidate=86400`; `main.dart.js` and index stay revalidated (not hashed).
+- Web loading screen: `#splash` in `web/index.html` (logo `assets/assets/logo/logo.svg`, background #FAFCFC / #0D1415 by system theme, logo on a light tile in dark, green #00A8A8 spinner, "جارٍ التحميل...", CSS only), removed by the custom `web/flutter_bootstrap.js` after the first frame (no inline script, CSP).
+- After sign-in favorites, profile and trips load in parallel. My Trips (`fetchTrips`) leaves out `agent_trace_json`; `SavedTrip.traceLoaded` is false and the trip details call `AppState.loadTripTrace(id)` (`Backend.fetchTripTrace`); the timeline shows a spinner, or an Arabic error + retry (`agents_trace_failed`).
+- Agents: in a trip the weather (`plannerWeather` / `weatherAreas` in `_shared/weather.ts`, ≤ 3 areas of ~25 km, 5 s cap, shared cache with Visit Preparation) loads while the Expert runs and goes to the planner as "WEATHER BY DATE"; the planner prompt also limits driving to ~3 h a day. Measured: revision rounds did not drop on the Hadramawt test (causes were distance/order, not weather) — next idea: code-side far-group handling.
+- Next batch candidates: deferred loading (map, agents UI, `image`), Expert details cached in the DB, real progress (SSE), split locale/theme out of `AppState` rebuilds, a different fallback Gemini model.
+
 ## Commands
 - Run: `flutter run -d chrome --dart-define-from-file=.env` (or F5 in VS Code; memory on this PC is limited — close other apps).
 - Check: `flutter analyze` and `flutter test`.
@@ -153,3 +162,5 @@ Rules: answer in Arabic by default, English if the user writes in English. Save 
 - Push code: `git push` (origin = private GitHub repo).
 - Deploy agents: `npx supabase functions deploy agents --yes` (the CLI needs `--yes` in agent mode).
 - Icons: `flutter test test/tool_icon_gen_test.dart --dart-define=GEN_ICONS=true` then `dart run flutter_launcher_icons`.
+- Photos (after adding/changing one): `flutter test test/tool_image_gen_test.dart --dart-define=GEN_IMAGES=true`.
+- Agents unit tests: `npx deno test supabase/functions/_shared/weather_test.ts`; type check: `npx deno check supabase/functions/agents/index.ts`.

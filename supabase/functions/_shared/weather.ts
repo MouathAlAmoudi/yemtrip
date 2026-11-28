@@ -102,3 +102,63 @@ async function fetchDayWeather(date: string, lat: number, lng: number): Promise<
     return empty; // the agent then uses general seasonal knowledge
   }
 }
+
+/** One trip area for the planner's weather hint. */
+export interface WeatherArea {
+  name: string;
+  lat: number;
+  lng: number;
+}
+
+/**
+ * Groups places into areas (~25 km) so the planner gets one forecast line per
+ * area and date. Keeps at most [max] areas.
+ */
+export function weatherAreas(places: { name: string; lat: number | null; lng: number | null }[], max = 3): WeatherArea[] {
+  const areas: WeatherArea[] = [];
+  const seen = new Set<string>();
+  for (const p of places) {
+    if (p.lat == null || p.lng == null) continue;
+    const key = `${Math.round(p.lat * 4)}|${Math.round(p.lng * 4)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    areas.push({ name: p.name, lat: p.lat, lng: p.lng });
+    if (areas.length >= max) break;
+  }
+  return areas;
+}
+
+function shortWeather(w: DayWeather): string {
+  if (w.source === "none") return "no data";
+  const rain = w.rain_chance != null ? `, ${w.rain_chance}% rain chance` : "";
+  return `max ${w.temp_max}°C, rain ${w.precipitation_mm} mm${rain}` +
+    `${w.rainy ? ", RAINY" : ""}${w.very_hot ? ", VERY HOT" : ""}`;
+}
+
+/**
+ * Weather lines for the Trip Planner, fetched BEFORE planning so it can avoid
+ * what the Visit Preparation reviewer would flag (rainy / very hot days).
+ * Uses the request's cache (Visit Preparation reuses it). Never throws; gives
+ * up after [timeoutMs] so planning is never delayed by Open-Meteo.
+ */
+export async function plannerWeather(
+  areas: WeatherArea[],
+  dates: string[],
+  cache: WeatherCache,
+  timeoutMs = 5_000,
+): Promise<string> {
+  if (!areas.length || !dates.length) return "";
+  const work = Promise.all(dates.map(async (date) => {
+    const parts = await Promise.all(areas.map(async (a) => `${a.name} area: ${shortWeather(await getDayWeather(date, a.lat, a.lng, cache))}`));
+    return `- ${date}: ${parts.join("; ")}`;
+  })).then((lines) => lines.join("\n"));
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<string>((resolve) => { timer = setTimeout(() => resolve(""), timeoutMs); });
+  try {
+    return await Promise.race([work, timeout]);
+  } catch {
+    return "";
+  } finally {
+    clearTimeout(timer);
+  }
+}

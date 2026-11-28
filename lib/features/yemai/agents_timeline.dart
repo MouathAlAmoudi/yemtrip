@@ -9,9 +9,21 @@ import 'agent_ui.dart';
 /// agent trace, with each revision round between the Trip Planner and Visit
 /// Preparation highlighted (problems found → feedback → what changed).
 class AgentsTimeline extends StatefulWidget {
-  const AgentsTimeline({super.key, required this.result, this.initiallyExpanded = false});
+  const AgentsTimeline({
+    super.key,
+    required this.result,
+    this.initiallyExpanded = false,
+    this.loading = false,
+    this.onRetry,
+  });
   final AgentResult result;
   final bool initiallyExpanded;
+
+  /// The trace of a saved plan is still loading.
+  final bool loading;
+
+  /// Set when loading the trace failed: shows an error with a retry button.
+  final VoidCallback? onRetry;
 
   @override
   State<AgentsTimeline> createState() => _AgentsTimelineState();
@@ -70,7 +82,28 @@ class _AgentsTimelineState extends State<AgentsTimeline> {
                         children: [
                           Text(context.tr('agents_how'), style: context.text.cardTitle),
                           const SizedBox(height: 6),
-                          if (steps.isEmpty)
+                          if (widget.loading)
+                            Row(
+                              children: [
+                                SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: p.primary),
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(child: Text(context.tr('agents_trace_loading'), style: context.text.cardLocation)),
+                              ],
+                            )
+                          else if (steps.isEmpty && widget.onRetry != null)
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              children: [
+                                Text(context.tr('agents_trace_failed'), style: context.text.cardLocation),
+                                TextButton(onPressed: widget.onRetry, child: Text(context.tr('retry'))),
+                              ],
+                            )
+                          else if (steps.isEmpty)
                             Text(context.tr('agents_no_trace'), style: context.text.cardLocation)
                           else
                             Wrap(

@@ -98,17 +98,33 @@ class AppState extends ChangeNotifier {
   Future<void> _loadUserData() async {
     final backend = _backend;
     if (backend == null) return;
-    try {
-      final favs = await backend.fetchFavorites();
-      _favorites
-        ..clear()
-        ..addAll(favs);
-      _profile = await backend.fetchProfile();
-    } catch (e) {
-      debugPrint('loadUserData failed: $e');
+    // Favorites, profile and trips load in parallel (one round trip instead of three).
+    final user = _user?.id;
+    Future<void> favorites() async {
+      try {
+        final favs = await backend.fetchFavorites();
+        if (_user?.id != user) return;
+        _favorites
+          ..clear()
+          ..addAll(favs);
+      } catch (e) {
+        debugPrint('loadFavorites failed: $e');
+      }
     }
-    notifyListeners();
-    await loadTrips();
+
+    Future<void> profile() async {
+      try {
+        final p = await backend.fetchProfile();
+        if (_user?.id == user) _profile = p;
+      } catch (e) {
+        debugPrint('loadProfile failed: $e');
+      }
+    }
+
+    await Future.wait([
+      Future.wait([favorites(), profile()]).then((_) => notifyListeners()),
+      loadTrips(),
+    ]);
   }
 
   Future<AuthResult> signIn(String email, String password) async {
@@ -410,6 +426,31 @@ class AppState extends ChangeNotifier {
       _tripsFailed = true;
     }
     _loadingTrips = false;
+    notifyListeners();
+  }
+
+  final Set<String> _traceLoading = {};
+  final Set<String> _traceFailed = {};
+  bool traceLoading(String tripId) => _traceLoading.contains(tripId);
+  bool traceFailed(String tripId) => _traceFailed.contains(tripId);
+
+  /// Loads the agent trace of a saved plan (the My Trips list leaves it out).
+  Future<void> loadTripTrace(String id) async {
+    final backend = _backend;
+    final trip = tripById(id);
+    if (backend == null || trip == null || trip.traceLoaded || trip.isLocal || _traceLoading.contains(id)) return;
+    _traceLoading.add(id);
+    _traceFailed.remove(id);
+    notifyListeners();
+    try {
+      final steps = await backend.fetchTripTrace(id);
+      final i = _trips.indexWhere((t) => t.id == id);
+      if (i >= 0) _trips[i] = _trips[i].withTrace(steps);
+    } catch (e) {
+      debugPrint('loadTripTrace failed: $e');
+      _traceFailed.add(id);
+    }
+    _traceLoading.remove(id);
     notifyListeners();
   }
 

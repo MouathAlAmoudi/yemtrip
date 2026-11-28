@@ -609,10 +609,16 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final state = AppScope.read(context);
-      // Opened by link before the trips were loaded.
-      if (state.tripById(widget.planId) == null && !state.tripsLoaded) state.loadTrips();
+      _loadTrace();
     });
+  }
+
+  Future<void> _loadTrace() async {
+    final state = AppScope.read(context);
+    // Opened by link before the trips were loaded.
+    if (state.tripById(widget.planId) == null && !state.tripsLoaded) await state.loadTrips();
+    // The My Trips list leaves the trace out: load it now.
+    await state.loadTripTrace(widget.planId);
   }
 
   @override

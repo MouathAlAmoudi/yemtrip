@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/app_strings.dart';
 import '../core/maps/maps_link.dart';
+import '../core/media/asset_variants.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
 import '../data/models.dart';
@@ -49,11 +50,44 @@ class AppImage extends StatelessWidget {
           color: context.palette.border,
           child: Icon(Icons.image_outlined, color: context.palette.hint),
         );
+    // Same flat color while the photo loads as when it fails (no "pop-in" on slow networks).
+    Widget loading(BuildContext context, Widget child, int? frame, bool sync) => sync || frame != null
+        ? child
+        : Container(width: width, height: height, color: context.palette.border);
+    Widget image(double? w, double? h) {
+      if (path.startsWith('http')) {
+        return Image.network(path,
+            width: width, height: height, fit: fit, frameBuilder: loading, errorBuilder: placeholder);
+      }
+      // Small boxes get the small copy; full photos are decoded no bigger than the box needs.
+      final dpr = MediaQuery.devicePixelRatioOf(context);
+      final asset = assetForBox(path, width: w, height: h, dpr: dpr);
+      final side = asset == path ? decodeSideFor(width: w, height: h, dpr: dpr) : null;
+      ImageProvider provider = AssetImage(asset);
+      if (side != null) provider = ResizeImage(provider, width: side, height: side, policy: ResizeImagePolicy.fit);
+      return Image(
+        image: provider,
+        width: width,
+        height: height,
+        fit: fit,
+        frameBuilder: loading,
+        // A missing thumbnail falls back to the full photo.
+        errorBuilder: asset == path
+            ? placeholder
+            : (_, _, _) => Image.asset(path, width: width, height: height, fit: fit, errorBuilder: placeholder),
+      );
+    }
+
     return ClipRRect(
       borderRadius: borderRadius ?? BorderRadius.circular(radius),
-      child: path.startsWith('http')
-          ? Image.network(path, width: width, height: height, fit: fit, errorBuilder: placeholder)
-          : Image.asset(path, width: width, height: height, fit: fit, errorBuilder: placeholder),
+      child: width != null && height != null
+          ? image(width, height)
+          : LayoutBuilder(
+              builder: (context, c) => image(
+                width ?? (c.hasBoundedWidth ? c.maxWidth : null),
+                height ?? (c.hasBoundedHeight ? c.maxHeight : null),
+              ),
+            ),
     );
   }
 }

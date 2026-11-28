@@ -7,6 +7,8 @@ Rules:
 - Use ONLY the places given (by their exact "id"). Each place appears at most once in the whole trip.
 - Keep places of the same NEARBY GROUP on the same day (or consecutive days). Never jump between far groups inside one day.
 - Use the DISTANCES and TRAVEL TIMES given; long drives (over 2 hours) should be the first thing of the day, and a far group needs a travel day start.
+- Driving: keep each day's total driving under ~3 hours. Do not drive to a far town and back on the same day: visit it on the way, or sleep there ("overnight_city_id") and continue the next day.
+- If WEATHER BY DATE is given: put outdoor, mountain, desert and wadi places on dry days (never on a RAINY day: flood risk in wadis), and on VERY HOT days visit them early morning or before sunset, not at midday.
 - Respect each place's best time (e.g. outdoor/hot places early morning or before sunset; markets and city walks in the evening).
 - Use ALL the places given, spread over the days. Each day must be well filled: every slot (morning, afternoon, evening) has a concrete activity.
 - A slot may have no place (place_id ""): then give a concrete light activity in that day's town (local food, a market or old-town walk, sunset view, rest after a long drive, the drive itself) — never leave "activity" empty or vague.

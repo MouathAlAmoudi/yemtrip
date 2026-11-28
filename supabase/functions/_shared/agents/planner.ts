@@ -18,6 +18,8 @@ export interface PlannerInput {
   places: (DiscoveredPlace & { details: PlaceDetails | null })[];
   /** Catalog cities: where the traveler can spend the night. */
   cities: City[];
+  /** Weather by date for the trip areas (fetched before planning), or "". */
+  weather?: string;
   /** Reviewer feedback (Visit Preparation) for a revision round. */
   feedback?: string;
   previousPlan?: TripPlan;
@@ -123,6 +125,7 @@ export async function runPlanner(input: PlannerInput): Promise<TripPlan> {
     `PLACES:\n${placeLines}\n\nNEARBY GROUPS (by distance):\n${groupLines}\n\n` +
     `DISTANCES / TRAVEL TIMES (by car, estimated):\n${distLines.join("\n")}\n\n` +
     `CITIES FOR THE NIGHT (id | name):\n${cityLines}`;
+  if (input.weather) prompt += `\n\nWEATHER BY DATE (Open-Meteo):\n${input.weather}`;
   if (input.feedback) {
     prompt += `\n\nPREVIOUS PLAN (keep its places; reorder / move them):\n${compactPlan(input.previousPlan, places)}` +
       `\n\nFEEDBACK FROM REVIEWER (fix all of it):\n${input.feedback}`;

@@ -12,7 +12,7 @@ import { PlaceDetails, runExpert } from "./expert.ts";
 import { daysFromMessage, PlanSlot, runPlanner, TripPlan, tripDates } from "./planner.ts";
 import { PrepOutput, runPrep, runVisitPrep, VisitSpot } from "./prep.ts";
 import { checkPlanOrder, OrderCheck } from "./order_check.ts";
-import type { WeatherCache } from "../weather.ts";
+import { plannerWeather, type WeatherCache, weatherAreas } from "../weather.ts";
 import {
   COMPOSE_SCHEMA,
   COMPOSE_SYSTEM,
@@ -428,11 +428,18 @@ export async function runOrchestrator(
   // ---------- 2. Run the agents this intent needs ----------
   switch (r.intent) {
     case "trip": {
-      await expertOrBare(await discoverOrCatalog());
-      if (places.length === 0) break;
+      const found = await discoverOrCatalog();
       const days = r.days || clampDays(daysFromMessage(input.message) ?? DEFAULT_TRIP_DAYS);
       dates = tripDates(r.start_date || tomorrow(), days);
-      const res = await planLoop(input, catalog, trace, places, cityIds, days, dates);
+      // The weather (Open-Meteo, no Gemini) loads while the Expert works, so the
+      // planner can avoid rainy / very hot problems before the reviewer sees them.
+      const cache: WeatherCache = new Map();
+      const [, weather] = await Promise.all([
+        expertOrBare(found),
+        plannerWeather(weatherAreas(found), dates, cache),
+      ]);
+      if (places.length === 0) break;
+      const res = await planLoop(input, catalog, trace, places, cityIds, days, dates, cache, weather);
       ({ plan, prep, orderCheck } = res);
       revisions.push(...res.revisions);
       timeLimited = res.timeLimited;
@@ -555,13 +562,15 @@ async function planLoop(
   cityIds: string[],
   days: number,
   dates: string[],
+  cache: WeatherCache,
+  weather: string,
 ) {
   const { lang } = input;
   let t0 = Date.now();
   let plan: TripPlan = await trace.step(
     "planner",
-    { days, dates, places: places.map((p) => p.id ?? p.name) },
-    () => runPlanner({ lang, days, dates, places, cities: catalog.cities }),
+    { days, dates, places: places.map((p) => p.id ?? p.name), weather: weather ? "given" : "none" },
+    () => runPlanner({ lang, days, dates, places, cities: catalog.cities, weather }),
     0,
     planDetails,
   );
@@ -572,7 +581,6 @@ async function planLoop(
   const fallback = city ?? (firstPlace
     ? { lat: firstPlace.lat!, lng: firstPlace.lng! }
     : { lat: 15.35, lng: 44.21 }); // Sana'a
-  const cache: WeatherCache = new Map();
   const revisions: Revision[] = [];
   let prep: PrepOutput | null = null;
   let orderCheck: OrderCheck;
@@ -644,7 +652,7 @@ async function planLoop(
       plan = await trace.step(
         "planner",
         { round: round + 1, feedback: fb },
-        () => runPlanner({ lang, days, dates, places, cities: catalog.cities, feedback: fb, previousPlan: current }),
+        () => runPlanner({ lang, days, dates, places, cities: catalog.cities, weather, feedback: fb, previousPlan: current }),
         round + 1,
         planDetails,
       );

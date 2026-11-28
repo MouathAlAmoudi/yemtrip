@@ -389,6 +389,25 @@ class AgentResult {
   final String? savedTripId;
 
   bool get hasPlan => plan != null && plan!.days.isNotEmpty;
+
+  /// The same result with another trace (loaded later for a saved trip).
+  AgentResult withTrace(List<TraceStep> steps) => AgentResult(
+        lang: lang,
+        intent: intent,
+        answer: answer,
+        followUps: followUps,
+        interests: interests,
+        cityIds: cityIds,
+        placeIds: placeIds,
+        places: places,
+        plan: plan,
+        prep: prep,
+        revisions: revisions,
+        dates: dates,
+        trace: steps,
+        savedTripId: savedTripId,
+      );
+
   int get totalMs => trace.fold(0, (s, t) => s + t.durationMs);
 
   factory AgentResult.fromJson(Map<String, dynamic> j) => AgentResult(
@@ -409,6 +428,9 @@ class AgentResult {
       );
 }
 
+/// Parses a stored `agent_trace_json` (a list of steps; anything else = none).
+List<TraceStep> parseTrace(Object? json) => [for (final t in _maps(json)) TraceStep.fromJson(t)];
+
 /// A row of the `trips` table: the request + the agents' result + the trace.
 class SavedTrip {
   const SavedTrip({
@@ -418,6 +440,7 @@ class SavedTrip {
     this.message = '',
     this.formCityId,
     this.interests = const [],
+    this.traceLoaded = true,
   });
 
   final String id;
@@ -426,6 +449,20 @@ class SavedTrip {
   final String message;
   final String? formCityId;
   final List<String> interests;
+
+  /// False when the row came from the My Trips list, which leaves out
+  /// `agent_trace_json`; the trace is loaded when the trip details open.
+  final bool traceLoaded;
+
+  /// The same trip with its trace (from [Backend.fetchTripTrace]).
+  SavedTrip withTrace(List<TraceStep> steps) => SavedTrip(
+        id: id,
+        createdAt: createdAt,
+        result: result.withTrace(steps),
+        message: message,
+        formCityId: formCityId,
+        interests: interests,
+      );
 
   /// True for a plan kept in memory only (the save on the server failed).
   bool get isLocal => id.startsWith('local-');
@@ -453,6 +490,7 @@ class SavedTrip {
       message: _str(req['message']),
       formCityId: _strOrNull(form['city']),
       interests: form['interests'] is List ? _strings(form['interests']) : result.interests,
+      traceLoaded: r.containsKey('agent_trace_json'),
     );
   }
 

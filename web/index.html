@@ -31,6 +31,8 @@
     which is what `SafeArea` is for.
   -->
   <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+  <!-- Phone-sized splash before Flutter starts (no viewport-fit: the app stays clear of cutouts). -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -43,8 +45,47 @@
 
   <title>YEMTRIP</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Loading screen shown until Flutter draws its first frame (removed by flutter_bootstrap.js).
+       Flat, brand colors only; follows the system light/dark theme. -->
+  <style>
+    @font-face {
+      font-family: "IBM Plex Sans Arabic";
+      src: url("assets/assets/google_fonts/IBMPlexSansArabic-Medium.ttf") format("truetype");
+      font-weight: 500;
+      font-display: swap;
+    }
+    html, body { margin: 0; height: 100%; background: #FAFCFC; }
+    #splash {
+      position: fixed; inset: 0; z-index: 10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+      background: #FAFCFC; color: #5A5A5A;
+      font: 500 15px "IBM Plex Sans Arabic", Tahoma, "Segoe UI", sans-serif;
+      transition: opacity .25s ease;
+    }
+    #splash.hide { opacity: 0; pointer-events: none; }
+    #splash .logo { width: 140px; height: 140px; border-radius: 31px; }
+    #splash .spinner {
+      width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%;
+      border: 3px solid rgba(0, 168, 168, .2); border-top-color: #00A8A8;
+      animation: splash-spin .9s linear infinite;
+    }
+    @keyframes splash-spin { to { transform: rotate(360deg); } }
+    @media (prefers-color-scheme: dark) {
+      html, body, #splash { background: #0D1415; }
+      #splash { color: #A7B6B7; }
+      /* Same as the app: the logo sits on a light tile on dark backgrounds. */
+      #splash .logo { background: #F7FBFC; }
+    }
+    @media (prefers-reduced-motion: reduce) { #splash .spinner { animation-duration: 2.4s; } }
+  </style>
 </head>
 <body>
+  <div id="splash" role="status" aria-live="polite" lang="ar" dir="rtl">
+    <img class="logo" src="assets/assets/logo/logo.svg" alt="YEMTRIP" width="140" height="140">
+    <div class="spinner" aria-hidden="true"></div>
+    <div>جارٍ التحميل...</div>
+  </div>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
