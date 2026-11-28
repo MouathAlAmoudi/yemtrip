@@ -1,4 +1,5 @@
 // One-off tool: renders assets/logo/logo.svg to the PNGs flutter_launcher_icons needs.
+// Writes tool/app_icon/*.png and web/email/yemtrip-logo.png.
 // Run: flutter test test/tool_icon_gen_test.dart --dart-define=GEN_ICONS=true
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -10,8 +11,9 @@ import 'package:material_ui/material_ui.dart';
 
 const _gen = bool.fromEnvironment('GEN_ICONS');
 
-Future<void> _render(WidgetTester tester, {required String out, required double logoScale, Color? background}) async {
-  tester.view.physicalSize = const Size(1024, 1024);
+Future<void> _render(WidgetTester tester,
+    {required String out, required double logoScale, Color? background, double size = 1024}) async {
+  tester.view.physicalSize = Size(size, size);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final key = GlobalKey();
@@ -21,11 +23,11 @@ Future<void> _render(WidgetTester tester, {required String out, required double 
       child: RepaintBoundary(
         key: key,
         child: Container(
-          width: 1024,
-          height: 1024,
+          width: size,
+          height: size,
           color: background ?? const Color(0x00000000),
           alignment: Alignment.center,
-          child: SvgPicture.asset('assets/logo/logo.svg', width: 1024 * logoScale, height: 1024 * logoScale),
+          child: SvgPicture.asset('assets/logo/logo.svg', width: size * logoScale, height: size * logoScale),
         ),
       ),
     ),
@@ -47,5 +49,7 @@ void main() {
     await _render(tester, out: 'tool/app_icon/app_icon.png', logoScale: 0.88, background: const Color(0xFFF7FBFC));
     // Android adaptive foreground: transparent, logo inside the 66% safe zone.
     await _render(tester, out: 'tool/app_icon/app_icon_foreground.png', logoScale: 0.64);
+    // Email logo (Gmail has no SVG): 160×160, transparent, served at https://yemtrip.vercel.app/email/yemtrip-logo.png.
+    await _render(tester, out: 'web/email/yemtrip-logo.png', logoScale: 1, size: 160);
   });
 }

@@ -184,8 +184,8 @@ void main() {
       expect(html, contains('dir="rtl"'));
       expect(html, contains('#00A8A8'));
       expect(html, contains('#F7FBFC'));
-      expect(html, contains('src="https://yemtrip.vercel.app/email/logo.png"'));
-      expect(File('web/email/logo.png').existsSync(), isTrue, reason: 'deployed with the site');
+      expect(html, contains('src="https://yemtrip.vercel.app/email/yemtrip-logo.png"'));
+      expect(File('web/email/yemtrip-logo.png').existsSync(), isTrue, reason: 'deployed with the site');
       expect(html, isNot(contains('<script')));
       expect(html, isNot(contains('<style')));
       expect(html, isNot(contains('.svg')));
