@@ -9,10 +9,14 @@ import '../../data/models.dart';
 import '../reviews/reviews_widgets.dart';
 import '../../widgets/common.dart';
 import '../../widgets/app_icon.dart';
-import '../map/map_screen.dart';
+import '../map/map_screen.dart' deferred as map;
+import '../../widgets/deferred.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/place_cards.dart';
 import '../../widgets/account_gate.dart';
+
+/// Loads the map part used by the location preview (see prefetchAppParts).
+final DeferredLoad placeMapPart = map.loadLibrary;
 
 /// Figma "تفاصيل المعلم" (details.png). The "حجز" button is replaced by
 /// "Add to my plan" + "Ask YEMAI" (no bookings or payments).
@@ -52,7 +56,19 @@ class PlaceDetailsScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 Text(context.tr('location'), style: context.text.detailSection),
                 const SizedBox(height: 16),
-                PlaceMapPreview(place: place),
+                // The map library is loaded on demand (same height while it loads).
+                DeferredWidget(
+                  load: placeMapPart,
+                  page: false,
+                  placeholder: Container(
+                    height: 160,
+                    decoration: BoxDecoration(
+                      color: context.palette.border,
+                      borderRadius: BorderRadius.circular(AppRadius.map),
+                    ),
+                  ),
+                  builder: (_) => map.PlaceMapPreview(place: place),
+                ),
                 const SizedBox(height: 24),
                 ReviewsSection(key: ValueKey('reviews-${place.id}'), place: place),
               ],

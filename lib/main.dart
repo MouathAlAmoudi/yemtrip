@@ -27,6 +27,11 @@ Future<void> main() async {
   final state = AppState(prefs: prefs, backend: SupabaseBackend(Supabase.instance.client));
   state.loadContent(); // screens show a spinner until the data arrives
   runApp(YemtripApp(state: state));
+  // Chat, trips, map and profile are separate on-demand parts on the web: load
+  // them quietly a few seconds after the first frame, so opening them is instant.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    Future<void>.delayed(const Duration(seconds: 6), prefetchAppParts);
+  });
 }
 
 /// Shown when the app was started without the Supabase keys.

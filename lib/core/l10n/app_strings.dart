@@ -344,6 +344,7 @@ const Map<String, List<String>> _strings = {
   'agents_no_rounds': ['بدون تعديل', 'No revision'],
   'agents_total': ['الوقت الكلي', 'Total time'],
   'agents_no_trace': ['لا يوجد سجل لهذه الخطة', 'No trace for this plan'],
+  'part_load_failed': ['تعذّر تحميل هذه الصفحة. تحقّق من اتصالك ثم أعد المحاولة.', "Couldn't load this page. Check your connection and try again."],
   'agents_trace_loading': ['جارٍ تحميل خطوات الوكلاء...', "Loading the agents' steps..."],
   'agents_trace_failed': ['تعذّر تحميل خطوات الوكلاء.', "Could not load the agents' steps."],
   'sec': ['ث', 's'],

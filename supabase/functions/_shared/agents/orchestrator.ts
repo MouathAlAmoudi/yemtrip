@@ -396,7 +396,7 @@ export async function runOrchestrator(
   const expert = async (list: DiscoveredPlace[], question?: string) => {
     const e = await trace.step("expert", { places: list.map((p) => p.id ?? p.name), question },
       () => runExpert({ lang, places: list, question }, catalog), 0,
-      (o) => ({ places: o.places.map((p) => p.name), answered: Boolean(o.answer) }));
+      (o) => ({ places: o.places.map((p) => p.name), answered: Boolean(o.answer), from_cache: o.cached ?? 0 }));
     expertAnswer = e.answer;
     expertFollowUps = e.follow_ups;
     places = list.map((p, i) => ({ ...p, details: e.places[i] ?? null }));

@@ -5,7 +5,7 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
 import '../data/agent_models.dart';
 import '../data/app_state.dart';
-import '../features/trips/trip_result_view.dart';
+import '../features/trips/trip_info.dart';
 import 'app_icon.dart';
 import 'place_cards.dart';
 import 'account_gate.dart';
