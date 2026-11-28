@@ -61,3 +61,6 @@ node_modules/
 
 # Vercel CLI link (project id)
 .vercel/
+
+# Demo account credentials (local only, shared privately)
+DEMO_ACCOUNT.txt

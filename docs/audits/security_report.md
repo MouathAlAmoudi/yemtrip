@@ -17,7 +17,7 @@
 | F2 | 🟠 متوسطة-عالية | Agents | حد المعدّل **fail-open**: إذا فشل استدعاء `agent_use_quota` (خطأ أو انقطاع في قاعدة البيانات) يمرّ الطلب **بلا حد** | `_shared/save.ts:91-107`، `index.ts:103` (`if (quota && !quota.allowed)`) | ✅ أُصلح |
 | F3 | 🟠 متوسطة | Auth | **Account enumeration** عند إنشاء الحساب: Supabase يخفي وجود البريد عمدًا، لكن التطبيق يكشفه (`identities` فارغة ← "هذا البريد مسجّل مسبقًا") | `lib/data/supabase_backend.dart:114-116`، `app_strings.dart:259` | ✅ أُصلح |
 | F4 | 🟠 متوسطة | Auth | سياسة كلمة المرور ضعيفة في التطبيق (6 أحرف فقط، بلا شرط قوة). إعداد الخادم الحي **غير مؤكَّد** (الإعداد المحلي `config.toml`: `minimum_password_length = 6`، `password_requirements = ""`). حماية Leaked-password **غير مؤكَّدة** | `auth_screens.dart:101`، `supabase/config.toml:187,190` | 🟡 التطبيق ✅، الخادم: إعداد عندك |
-| F5 | 🟠 متوسطة | Secrets / Auth | `README.md` فيه بريد وكلمة مرور **حساب تجريبي حقيقي مفعَّل** على المشروع الحي، وهي محفوظة في تاريخ git للأبد. أي شخص يصل إلى المستودع (الآن أو لاحقًا عند مشاركته) يستطيع الدخول، واستهلاك حصة Gemini، وكتابة تقييمات علنية باسمه | `README.md:46-50` | ⏳ مفتوح |
+| F5 | 🟠 متوسطة | Secrets / Auth | `README.md` فيه بريد وكلمة مرور **حساب تجريبي حقيقي مفعَّل** على المشروع الحي، وهي محفوظة في تاريخ git للأبد. أي شخص يصل إلى المستودع (الآن أو لاحقًا عند مشاركته) يستطيع الدخول، واستهلاك حصة Gemini، وكتابة تقييمات علنية باسمه | `README.md:46-50` | ✅ أُصلح |
 | F6 | 🟠 متوسطة | Web (Vercel) | لا توجد security headers: لا `Content-Security-Policy`، ولا `X-Frame-Options` / `frame-ancestors` (خطر clickjacking)، ولا `X-Content-Type-Options`، ولا `Referrer-Policy`، ولا `Permissions-Policy`. (HTTPS + HSTS موجودان ✅) | `curl -I https://yemtrip.vercel.app`، `web/vercel.json` | ⏳ مفتوح |
 | F7 | 🟠 متوسطة | Android | الـ release build **موقّع بمفتاح debug**. `android:allowBackup` غير محدّد (القيمة الافتراضية true)، فقد تدخل جلسة Supabase (الـ refresh token في shared_preferences) في نسخ Android الاحتياطية | `android/app/build.gradle.kts:33-36`، `AndroidManifest.xml` | ⏳ مفتوح |
 | F8 | 🟡 منخفضة-متوسطة | Storage | سياسة القراءة على `storage.objects` تسمح لـ **anon بعرض قائمة** ملفات الـ bucket ← كشف UUID كل مستخدم رفع صورة (تأكَّد ذلك حيًّا: `object/list/profile-media` أرجع مجلد مستخدم). كما لا حد لعدد الملفات لكل مستخدم (2MB لكل ملف)، واسم الملف داخل المجلد حر | `20261126000000_profile_media.sql:37-40` | ⏳ مفتوح |
@@ -108,5 +108,13 @@ Supabase Dashboard ← Authentication:
 
 **ما زال عليك في لوحة التحكم (F4، F5، F17):**
 - Authentication ← Providers ← Email: **Minimum password length = 8**. ملاحظة: خيار Supabase "letters and digits" يقبل الحروف اللاتينية والأرقام 0-9 فقط، فكلمة مرور بحروف عربية فقط ستُرفض من الخادم برسالة `err_weak_password`. المقترح: الطول 8 على الخادم، والتطبيق يفرض الحروف والأرقام.
-- تغيير كلمة مرور الحساب التجريبي وإزالتها من README (F5).
+- ~~تغيير كلمة مرور الحساب التجريبي وإزالتها من README (F5).~~ ✅ تم (انظر §6).
 - قيود مفتاح Gemini (§3.1).
+
+---
+
+## 6) F5 — الحساب التجريبي (2026-11-28)
+- وُلِّدت كلمة مرور عشوائية جديدة (24 حرفًا، `secrets` في Python: حروف كبيرة وصغيرة وأرقام ورموز)، وغُيِّرت بصفة المستخدم نفسه (`PUT /auth/v1/user` بتوكن الحساب التجريبي). لم يُستخدم مفتاح service_role، ولم تُطبع كلمة المرور في أي مكان.
+- تحقق حي: الدخول بكلمة المرور الجديدة ← 200، وبالقديمة ← 400 (لم تعد تعمل، فلا ضرر من بقائها في تاريخ git).
+- البريد وكلمة المرور محفوظان فقط في `DEMO_ACCOUNT.txt` في جذر المشروع، وهو مُضاف إلى `.gitignore` (`git check-ignore` ✅) وغير موجود في git.
+- README صار يقول فقط: "Demo account credentials are shared privately with the instructor." ولا يوجد ملف متتبَّع فيه كلمة المرور القديمة.

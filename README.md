@@ -45,9 +45,7 @@ and with large text, and fails on any overflow. Add `--dart-define=SCREENSHOTS=t
 
 ## Demo account
 
-| Email | Password |
-|---|---|
-| `demo@yemtrip.test` | `YemTrip-Demo-2026` |
+Demo account credentials are shared privately with the instructor.
 
 Already confirmed, so it can log in even while email confirmation is on. YEMAI needs a signed-in user and
 allows **20 requests per hour per user**.
