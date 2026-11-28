@@ -1,5 +1,7 @@
 // Records each agent step. Saved later to trips.agent_trace_json.
 
+import { errorCode, logText } from "./errors.ts";
+
 export interface TraceStep {
   agent: string;
   input: string; // short summary
@@ -50,8 +52,10 @@ export class Trace {
       });
       return out;
     } catch (e) {
-      const error = e instanceof Error ? e.message : String(e);
-      this.steps.push({ ...base, output: "", durationMs: Date.now() - start, error });
+      // The trace goes to the app and to trips: only a short code (busy / timeout /
+      // server). The full message goes to the server log.
+      console.warn(`trace: ${agent} step failed: ${logText(e)}`);
+      this.steps.push({ ...base, output: "", durationMs: Date.now() - start, error: errorCode(e) });
       throw e;
     }
   }

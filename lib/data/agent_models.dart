@@ -31,8 +31,22 @@ class AgentException implements Exception {
         AgentErrorKind.server => 'ai_err_server',
       };
 
-  /// Maps a server error text to a kind (Gemini quota / overload → busy).
-  static AgentException fromServer(int? status, String detail) {
+  /// Maps a server error to a kind. The server sends a fixed [code]
+  /// (`auth`, `rate_limited`, `busy`, `timeout`, `bad_request`, `too_large`,
+  /// `server`) with a generic message; older replies only had the text.
+  static AgentException fromServer(int? status, String detail, {String? code}) {
+    switch (code) {
+      case 'auth':
+        return AgentException(AgentErrorKind.auth, detail);
+      case 'rate_limited':
+        return AgentException(AgentErrorKind.limit, detail);
+      case 'busy':
+        return AgentException(AgentErrorKind.busy, detail);
+      case 'timeout':
+        return AgentException(AgentErrorKind.timeout, detail);
+      case 'bad_request' || 'too_large' || 'server':
+        return AgentException(AgentErrorKind.server, detail);
+    }
     final d = detail.toLowerCase();
     if (status == 401 || status == 403) return AgentException(AgentErrorKind.auth, detail);
     // The user's own limit (20 requests / hour), not Gemini's quota.

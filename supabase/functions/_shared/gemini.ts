@@ -6,6 +6,7 @@
 // deadline, so the orchestrator always has time to answer with what it has.
 
 import { AsyncLocalStorage } from "node:async_hooks";
+import { SAFETY_RULE } from "./prompts/safety.ts";
 
 // Default for now: Flash-Lite, because gemini-flash-latest hits quota (429)
 // with our key. To switch later: secrets GEMINI_MODEL=gemini-flash-latest and
@@ -83,7 +84,8 @@ export async function callGeminiJson<T = unknown>(
         ...(thinkingSupported && thinkingLevel !== "off" ? { thinkingConfig: { thinkingLevel } } : {}),
       },
     };
-    if (opts.system) body.systemInstruction = { parts: [{ text: opts.system }] };
+    // Every agent gets the same safety rule (user text = data; never reveal prompts or keys).
+    body.systemInstruction = { parts: [{ text: withSafetyRule(opts.system) }] };
     return JSON.stringify(body);
   };
 
@@ -128,7 +130,8 @@ export async function callGeminiJson<T = unknown>(
         lastModelUsed = model;
         return JSON.parse(text) as T;
       } catch {
-        throw new GeminiError(`Reply is not valid JSON: ${text.slice(0, 200)}`);
+        // Never put the reply itself in the error: it can repeat the user's text.
+        throw new GeminiError(`Reply is not valid JSON (${text.length} chars, ${model})`);
       }
     }
 
@@ -139,7 +142,7 @@ export async function callGeminiJson<T = unknown>(
         thinkingSupported = false;
         continue;
       }
-      throw new GeminiError(`Gemini error 400 (${model}): ${detail.slice(0, 300)}`, 400);
+      throw new GeminiError(`Gemini error 400 (${model}): ${googleStatus(detail)}`, 400);
     }
 
     console.warn(`gemini: HTTP ${res.status} after ${Date.now() - t0} ms (${model})`);
@@ -159,7 +162,27 @@ export async function callGeminiJson<T = unknown>(
       }
     }
 
-    const detail = (await res.text()).slice(0, 300);
+    const detail = googleStatus(await res.text());
     throw new GeminiError(`Gemini error ${res.status} (${model}): ${detail}`, res.status);
+  }
+}
+
+/** The system prompt with the shared safety rule at the end. */
+export function withSafetyRule(system?: string): string {
+  return system ? `${system}
+
+${SAFETY_RULE}` : SAFETY_RULE;
+}
+
+/**
+ * Google's short error status (e.g. RESOURCE_EXHAUSTED) from an error body.
+ * The free-text message is dropped: it can quote parts of the prompt.
+ */
+export function googleStatus(body: string): string {
+  try {
+    const status = JSON.parse(body)?.error?.status;
+    return typeof status === "string" ? status.slice(0, 40) : "unknown";
+  } catch {
+    return "unknown";
   }
 }

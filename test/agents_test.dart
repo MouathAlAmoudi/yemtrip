@@ -58,6 +58,19 @@ void main() {
       expect(AgentException.fromServer(500, 'something else').kind, AgentErrorKind.server);
     });
 
+    test('the server code wins over the generic Arabic text', () {
+      const text = 'حدث خطأ غير متوقع، حاول مرة أخرى.';
+      expect(AgentException.fromServer(401, text, code: 'auth').kind, AgentErrorKind.auth);
+      expect(AgentException.fromServer(429, text, code: 'rate_limited').kind, AgentErrorKind.limit);
+      expect(AgentException.fromServer(503, text, code: 'busy').kind, AgentErrorKind.busy);
+      expect(AgentException.fromServer(504, text, code: 'timeout').kind, AgentErrorKind.timeout);
+      expect(AgentException.fromServer(413, text, code: 'too_large').kind, AgentErrorKind.server);
+      expect(AgentException.fromServer(400, text, code: 'bad_request').kind, AgentErrorKind.server);
+      expect(AgentException.fromServer(500, text, code: 'server').kind, AgentErrorKind.server);
+      // Unknown / missing code → the old text rules.
+      expect(AgentException.fromServer(503, text, code: '').kind, AgentErrorKind.busy);
+    });
+
     test('client errors: no internet → network', () {
       expect(SupabaseBackend.classifyClientError(Exception('ClientException: Failed to fetch')).kind,
           AgentErrorKind.network);

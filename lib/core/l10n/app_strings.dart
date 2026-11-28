@@ -249,7 +249,8 @@ const Map<String, List<String>> _strings = {
   // Auth + data (Supabase)
   'err_fill_fields': ['يرجى تعبئة جميع الحقول', 'Please fill in all fields'],
   'err_invalid_email': ['البريد الإلكتروني غير صحيح', 'The email address is not valid'],
-  'err_short_password': ['كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'Password must be at least 6 characters'],
+  'err_short_password': ['كلمة المرور يجب أن تكون 8 أحرف على الأقل', 'Password must be at least 8 characters'],
+  'err_password_letters_digits': ['كلمة المرور يجب أن تحتوي على حروف وأرقام', 'Password must contain letters and numbers'],
   'err_weak_password': ['كلمة المرور ضعيفة، جرّب كلمة أقوى', 'The password is too weak, try a stronger one'],
   'err_invalid_login': ['البريد أو كلمة المرور غير صحيحة', 'Wrong email or password'],
   'err_email_not_confirmed': [

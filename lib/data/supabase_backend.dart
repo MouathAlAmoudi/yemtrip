@@ -111,12 +111,16 @@ class SupabaseBackend implements Backend {
           data: {'full_name': name},
           emailRedirectTo: activationRedirect(Uri.base),
         );
-        // With email confirmation on, an existing email returns a user with no identities.
-        if (res.user != null && (res.user!.identities?.isEmpty ?? false)) {
-          return const AuthResult(errorKey: 'err_email_taken');
-        }
-        return AuthResult(needsEmailConfirmation: res.session == null);
+        return signUpResult(hasSession: res.session != null);
       });
+
+  /// What the sign-up screen shows. With email confirmation on, Supabase answers
+  /// an already-registered email with a fake user and no session, exactly like a
+  /// new one, and sends no mail. The app must not tell them apart (no account
+  /// enumeration, F3 of docs/audits/security_report.md): both get "check your
+  /// email".
+  static AuthResult signUpResult({required bool hasSession}) =>
+      AuthResult(needsEmailConfirmation: !hasSession);
 
   @override
   Future<void> signOut() => _db.auth.signOut();
@@ -355,14 +359,16 @@ class SupabaseBackend implements Backend {
     } on FunctionException catch (e) {
       final d = e.details;
       final detail = d is Map ? '${d['error'] ?? d}' : '${d ?? e.reasonPhrase ?? ''}';
-      throw AgentException.fromServer(e.status, detail);
+      throw AgentException.fromServer(e.status, detail, code: d is Map ? '${d['code'] ?? ''}' : null);
     } catch (e) {
       throw classifyClientError(e);
     }
     final data = res.data;
     if (data is! Map) throw const AgentException(AgentErrorKind.server, 'bad reply');
     final json = data.cast<String, dynamic>();
-    if (json['ok'] != true) throw AgentException.fromServer(res.status, '${json['error'] ?? ''}');
+    if (json['ok'] != true) {
+      throw AgentException.fromServer(res.status, '${json['error'] ?? ''}', code: '${json['code'] ?? ''}');
+    }
     return AgentResult.fromJson(json);
   }
 

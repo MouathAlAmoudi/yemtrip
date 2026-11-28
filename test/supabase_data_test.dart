@@ -7,6 +7,7 @@ import 'package:yemtrip/data/app_state.dart';
 import 'package:yemtrip/data/catalog.dart';
 import 'package:yemtrip/data/models.dart';
 import 'package:yemtrip/data/supabase_backend.dart';
+import 'package:yemtrip/features/auth/auth_screens.dart';
 import 'package:yemtrip/main.dart';
 
 import 'support/fake_backend.dart';
@@ -67,6 +68,23 @@ void main() {
     expect(SupabaseBackend.authErrorKey('user_already_exists', 'User already registered', '422'), 'err_email_taken');
     expect(SupabaseBackend.authErrorKey(null, 'whatever', '429'), 'err_rate_limit');
     expect(SupabaseBackend.authErrorKey(null, 'boom', '500'), 'err_generic');
+  });
+
+  test('sign-up never reveals whether an email is registered', () {
+    // Supabase answers an existing email with a fake user and no session, like a new one.
+    final r = SupabaseBackend.signUpResult(hasSession: false);
+    expect(r.ok, isTrue);
+    expect(r.errorKey, isNull);
+    expect(r.needsEmailConfirmation, isTrue);
+    expect(SupabaseBackend.signUpResult(hasSession: true).needsEmailConfirmation, isFalse);
+  });
+
+  test('new password: at least 8 characters with letters and numbers', () {
+    expect(newPasswordError('abc12'), 'err_short_password');
+    expect(newPasswordError('abcdefgh'), 'err_password_letters_digits');
+    expect(newPasswordError('12345678'), 'err_password_letters_digits');
+    expect(newPasswordError('secret123'), isNull);
+    expect(newPasswordError('سفر٢٠٢٦يمن'), isNull);
   });
 
   group('favorites', () {

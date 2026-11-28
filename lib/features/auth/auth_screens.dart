@@ -95,10 +95,24 @@ class _RememberMeState extends State<_RememberMe> {
 }
 
 /// Checks the form before calling Supabase. Returns an app_strings key or null.
-String? _validate({String? name, required String email, required String password}) {
+/// The password rule applies only to a new password (sign-up), so accounts made
+/// under the old rule can still log in.
+String? _validate({String? name, required String email, required String password, bool newPassword = false}) {
   if ((name != null && name.trim().isEmpty) || email.trim().isEmpty || password.isEmpty) return 'err_fill_fields';
   if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email.trim())) return 'err_invalid_email';
-  if (password.length < 6) return 'err_short_password';
+  if (newPassword) return newPasswordError(password);
+  return null;
+}
+
+/// Rule for a new password: at least 8 characters, with letters and numbers
+/// (Arabic or Latin letters; Arabic-Indic digits count as numbers).
+/// Returns an app_strings key or null. The server must enforce the same rule
+/// (Supabase Auth → minimum length 8 + letters and digits).
+String? newPasswordError(String password) {
+  if (password.length < 8) return 'err_short_password';
+  final hasLetter = RegExp(r'\p{L}', unicode: true).hasMatch(password);
+  final hasDigit = RegExp(r'\p{Nd}', unicode: true).hasMatch(password);
+  if (!hasLetter || !hasDigit) return 'err_password_letters_digits';
   return null;
 }
 
@@ -350,7 +364,7 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   Future<void> _submit() async {
-    final invalid = _validate(name: _name.text, email: _email.text, password: _password.text);
+    final invalid = _validate(name: _name.text, email: _email.text, password: _password.text, newPassword: true);
     if (invalid != null) return _showMessage(context, invalid);
     setState(() => _busy = true);
     final r = await AppScope.read(context).signUp(_name.text, _email.text, _password.text);

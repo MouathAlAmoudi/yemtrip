@@ -11,8 +11,10 @@ import { lastModelUsed, withDeadline } from "../_shared/gemini.ts";
 import { Trace } from "../_shared/trace.ts";
 import { loadCatalog } from "../_shared/catalog.ts";
 import { detectLang, Lang } from "../_shared/lang.ts";
-import { ChatTurn, runOrchestrator, TripForm } from "../_shared/agents/orchestrator.ts";
+import { runOrchestrator, TripForm } from "../_shared/agents/orchestrator.ts";
 import { saveResults, useQuota, userFromAuth } from "../_shared/save.ts";
+import { readBody, readForm, readHistory, readMessage } from "../_shared/input.ts";
+import { ErrorCode, errorCode, HTTP_STATUS, logText, safeErrorBody } from "../_shared/errors.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -25,20 +27,6 @@ function json(body: unknown, status = 200): Response {
     status,
     headers: { ...cors, "Content-Type": "application/json" },
   });
-}
-
-function readForm(body: Record<string, unknown>): TripForm | undefined {
-  const f = (typeof body.form === "object" && body.form ? body.form : {}) as Record<string, unknown>;
-  const form: TripForm = {
-    city: typeof f.city === "string" ? f.city : undefined,
-    days: Number(f.days ?? body.days) || undefined,
-    interests: Array.isArray(f.interests) ? f.interests.filter((x) => typeof x === "string") : undefined,
-    start_date: typeof (f.start_date ?? body.start_date) === "string"
-      ? String(f.start_date ?? body.start_date)
-      : undefined,
-    place_ids: Array.isArray(f.place_ids) ? f.place_ids.filter((x) => typeof x === "string") : undefined,
-  };
-  return Object.values(form).some((v) => v !== undefined) ? form : undefined;
 }
 
 // Time: the platform kills a worker 150 s after it boots (HTTP 546). Every Gemini
@@ -54,23 +42,6 @@ function requestDeadline(start: number): number {
   return Math.min(start + REQUEST_BUDGET_MS, Math.max(byWorker, start + MIN_BUDGET_MS));
 }
 
-const MAX_HISTORY = 10;
-const MAX_TURN_CHARS = 600;
-const MAX_MESSAGE_CHARS = 2000;
-
-/** Last chat messages sent by the app (for follow-up questions), cleaned and capped. */
-function readHistory(body: Record<string, unknown>): ChatTurn[] {
-  if (!Array.isArray(body.history)) return [];
-  const turns: ChatTurn[] = [];
-  for (const h of body.history) {
-    if (!h || typeof h !== "object") continue;
-    const { role, text } = h as Record<string, unknown>;
-    if ((role !== "user" && role !== "assistant") || typeof text !== "string" || !text.trim()) continue;
-    turns.push({ role, text: text.trim().slice(0, MAX_TURN_CHARS) });
-  }
-  return turns.slice(-MAX_HISTORY);
-}
-
 /** A message for a form sent with no text. */
 function formMessage(f: TripForm, lang: Lang): string {
   const interests = f.interests?.join("، ") ?? "";
@@ -79,34 +50,41 @@ function formMessage(f: TripForm, lang: Lang): string {
     : `Plan a ${f.days}-day trip${f.city ? ` in ${f.city}` : ""}${interests ? `; interests: ${interests}` : ""}`;
 }
 
+/** A safe error reply: a code + a generic Arabic message, never internal detail. */
+function fail(code: ErrorCode, extra: Record<string, unknown> = {}): Response {
+  return json(safeErrorBody(code, extra), HTTP_STATUS[code]);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return json({ error: "Use POST" }, 405);
+  if (req.method !== "POST") return fail("bad_request");
 
   const trace = new Trace();
   const started = Date.now();
   try {
-    const body = await req.json().catch(() => ({}));
+    const read = await readBody(req);
+    if ("error" in read) return fail(read.error);
+    const body = read.body;
     const form = readForm(body);
-    let message = typeof body.message === "string" ? body.message.trim().slice(0, MAX_MESSAGE_CHARS) : "";
+    let message = readMessage(body);
     const lang: Lang = body.lang === "ar" || body.lang === "en"
       ? body.lang
       : message ? detectLang(message) : "ar";
     if (!message && form?.days) message = formMessage(form, lang);
-    if (!message) return json({ ok: false, error: "message is required" }, 400);
+    if (!message) return fail("bad_request");
 
     // Signed-in users only (the anon key alone is refused), max 20 requests / hour each.
     const auth = req.headers.get("Authorization");
     const userId = await userFromAuth(auth);
-    if (!userId || !auth) return json({ ok: false, code: "auth", error: "Sign in required" }, 401);
+    if (!userId || !auth) return fail("auth");
     const [quota, catalog] = await Promise.all([useQuota(auth), loadCatalog()]);
-    if (quota && !quota.allowed) {
-      return json({
-        ok: false,
-        code: "rate_limited",
-        error: `rate_limited: ${quota.max_per_hour} requests per hour; retry in ${quota.retry_after_minutes} min`,
+    // Fail closed: if the limit cannot be checked, nothing runs.
+    if (!quota) return fail("busy");
+    if (!quota.allowed) {
+      return fail("rate_limited", {
+        max_per_hour: quota.max_per_hour,
         retry_after_minutes: quota.retry_after_minutes,
-      }, 429);
+      });
     }
 
     const out = await withDeadline(requestDeadline(started), () =>
@@ -138,8 +116,8 @@ Deno.serve(async (req) => {
 
     return json({ ok: true, model: lastModelUsed, ...out, saved, trace });
   } catch (e) {
-    const error = e instanceof Error ? e.message : String(e);
-    console.error(`agents: failed after ${((Date.now() - started) / 1000).toFixed(1)} s: ${error}`);
-    return json({ ok: false, error, trace }, 500);
+    const code = errorCode(e);
+    console.error(`agents: failed (${code}) after ${((Date.now() - started) / 1000).toFixed(1)} s: ${logText(e)}`);
+    return fail(code, { trace });
   }
 });

@@ -43,8 +43,18 @@ async function insert<T>(table: string, authHeader: string, rows: unknown): Prom
     },
     body: JSON.stringify(rows),
   });
-  if (!res.ok) throw new Error(`${table}: ${res.status} ${await res.text()}`);
+  if (!res.ok) throw new Error(`${table}: HTTP ${res.status} ${await errorCodeOf(res)}`);
   return await res.json();
+}
+
+/** PostgREST's short error code (e.g. 23514) — never the body, which can echo row values. */
+async function errorCodeOf(res: Response): Promise<string> {
+  try {
+    const j = await res.json();
+    return typeof j?.code === "string" ? j.code.slice(0, 16) : "";
+  } catch {
+    return "";
+  }
 }
 
 export async function saveResults(opts: {
@@ -72,7 +82,11 @@ export async function saveResults(opts: {
       ]).then(() => (out.chat = true)).catch((e) => errors.push(String(e)))
       : Promise.resolve(),
   ]);
-  if (errors.length) out.error = errors.join("; ");
+  if (errors.length) {
+    // Details only in the logs; the client gets a fixed code.
+    console.error(`save: ${errors.join("; ")}`);
+    out.error = "save_failed";
+  }
   return out;
 }
 
@@ -85,9 +99,9 @@ export interface Quota {
 
 /**
  * Per-user limit (SQL function agent_use_quota: 20 requests / hour), called
- * with the user's token. Counts this request when allowed. If the check itself
- * fails (e.g. the database is unreachable) the request is let through and the
- * error is logged, so a quota problem never takes the assistant down.
+ * with the user's token. Counts this request when allowed. Returns null when
+ * the check itself fails (e.g. the database is unreachable): the caller then
+ * refuses the request (fail closed), so the limit can never be skipped.
  */
 export async function useQuota(authHeader: string): Promise<Quota | null> {
   const { url, key } = env();
@@ -97,12 +111,12 @@ export async function useQuota(authHeader: string): Promise<Quota | null> {
       headers: { apikey: key, Authorization: authHeader, "Content-Type": "application/json" },
       body: "{}",
     });
-    if (!res.ok) throw new Error(`agent_use_quota: ${res.status} ${await res.text()}`);
+    if (!res.ok) throw new Error(`agent_use_quota: HTTP ${res.status} ${await errorCodeOf(res)}`);
     const rows = await res.json();
     const q = Array.isArray(rows) ? rows[0] : rows;
     return q && typeof q.allowed === "boolean" ? q as Quota : null;
   } catch (e) {
-    console.error(String(e));
+    console.error(`quota check failed, request refused: ${e instanceof Error ? e.message : e}`);
     return null;
   }
 }
