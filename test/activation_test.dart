@@ -143,6 +143,29 @@ void main() {
       await _done(tester);
     });
 
+    testWidgets('sign-up refuses a name over 60 characters and a weak password, in Arabic', (tester) async {
+      final state = testState(signedIn: false);
+      await _pump(tester, state, '/signup');
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'س' * 61);
+      await tester.enterText(fields.at(1), 'sara@yemtrip.app');
+      await tester.enterText(fields.at(2), 'secret123');
+      await tester.tap(find.widgetWithText(InkWell, 'إنشاء حساب').last);
+      await tester.pump();
+      expect(find.text('الاسم طويل جدًا، الحد الأقصى 60 حرفًا'), findsOneWidget);
+      expect(appRouter.state.matchedLocation, '/signup');
+      await tester.pump(const Duration(seconds: 5));
+
+      await tester.enterText(fields.at(0), 'سارة');
+      await tester.enterText(fields.at(2), 'onlyletters');
+      await tester.tap(find.widgetWithText(InkWell, 'إنشاء حساب').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 750));
+      expect(find.text('كلمة المرور يجب أن تحتوي على حروف وأرقام'), findsOneWidget);
+      expect(appRouter.state.matchedLocation, '/signup');
+      await _done(tester);
+    });
+
     testWidgets('activated page, signed out (other device) → login', (tester) async {
       await _pump(tester, testState(signedIn: false), '/activated');
       expect(appRouter.state.matchedLocation, '/activated');

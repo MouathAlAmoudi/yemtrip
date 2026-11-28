@@ -250,6 +250,7 @@ const Map<String, List<String>> _strings = {
   'err_fill_fields': ['يرجى تعبئة جميع الحقول', 'Please fill in all fields'],
   'err_invalid_email': ['البريد الإلكتروني غير صحيح', 'The email address is not valid'],
   'err_short_password': ['كلمة المرور يجب أن تكون 8 أحرف على الأقل', 'Password must be at least 8 characters'],
+  'err_name_too_long': ['الاسم طويل جدًا، الحد الأقصى 60 حرفًا', 'The name is too long (60 characters at most)'],
   'err_password_letters_digits': ['كلمة المرور يجب أن تحتوي على حروف وأرقام', 'Password must contain letters and numbers'],
   'err_weak_password': ['كلمة المرور ضعيفة، جرّب كلمة أقوى', 'The password is too weak, try a stronger one'],
   'err_invalid_login': ['البريد أو كلمة المرور غير صحيحة', 'Wrong email or password'],

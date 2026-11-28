@@ -2,7 +2,7 @@
 
 - **التاريخ:** 2026-11-28
 - **النوع:** تدقيق فقط (AUDIT ONLY). لم يُغيَّر أي كود أو إعداد أو بيانات أثناء التدقيق.
-- **تحديث 2026-11-28:** نُفِّذت **الدفعة 1** (F1، F2، F3، F9، F10 + قاعدة كلمة المرور في التطبيق). التفاصيل في §5. الحالة في عمود "الحالة".
+- **تحديث 2026-11-28:** نُفِّذت **الدفعة 2** أيضًا (F6، F8، F11، F12، F13 موثَّق، F14)، انظر §7. وقبلها **الدفعة 1** (F1، F2، F3، F9، F10 + قاعدة كلمة المرور في التطبيق). التفاصيل في §5. الحالة في عمود "الحالة".
 - **ملاحظة:** الملف `01-security-audit.md` **غير موجود** في المستودع ولا في تاريخ git ولا في مجلد المستخدم. لذلك اتّبع التدقيق النقاط الاثنتي عشرة في طلب المستخدم مباشرة.
 - **طريقة الفحص:** قراءة الكود والـ migrations، وفحص تاريخ git كاملًا، وفحص ملفات `build/web`، واستعلامات **read-only** على قاعدة البيانات الحية (`npx supabase db query --remote --read-only`)، وطلبات HTTP قراءة فقط بمفتاح anon. أُرسلت محاولة كتابة واحدة بصفة anon (إضافة مدينة) للتأكد من أنها تُرفض، **ورُفضت** (401، RLS)، فلم يتغيّر شيء.
 - **لم يُفحص (يحتاج لوحة التحكم):** إعدادات Auth على الخادم (طول كلمة المرور، حماية كلمات المرور المسرّبة، حدود المعدّل)، وقيود مفتاح Gemini في Google Cloud. خطوات التحقق موجودة في كل بند.
@@ -18,15 +18,15 @@
 | F3 | 🟠 متوسطة | Auth | **Account enumeration** عند إنشاء الحساب: Supabase يخفي وجود البريد عمدًا، لكن التطبيق يكشفه (`identities` فارغة ← "هذا البريد مسجّل مسبقًا") | `lib/data/supabase_backend.dart:114-116`، `app_strings.dart:259` | ✅ أُصلح |
 | F4 | 🟠 متوسطة | Auth | سياسة كلمة المرور ضعيفة في التطبيق (6 أحرف فقط، بلا شرط قوة). إعداد الخادم الحي **غير مؤكَّد** (الإعداد المحلي `config.toml`: `minimum_password_length = 6`، `password_requirements = ""`). حماية Leaked-password **غير مؤكَّدة** | `auth_screens.dart:101`، `supabase/config.toml:187,190` | 🟡 التطبيق ✅، الخادم: إعداد عندك |
 | F5 | 🟠 متوسطة | Secrets / Auth | `README.md` فيه بريد وكلمة مرور **حساب تجريبي حقيقي مفعَّل** على المشروع الحي، وهي محفوظة في تاريخ git للأبد. أي شخص يصل إلى المستودع (الآن أو لاحقًا عند مشاركته) يستطيع الدخول، واستهلاك حصة Gemini، وكتابة تقييمات علنية باسمه | `README.md:46-50` | ✅ أُصلح |
-| F6 | 🟠 متوسطة | Web (Vercel) | لا توجد security headers: لا `Content-Security-Policy`، ولا `X-Frame-Options` / `frame-ancestors` (خطر clickjacking)، ولا `X-Content-Type-Options`، ولا `Referrer-Policy`، ولا `Permissions-Policy`. (HTTPS + HSTS موجودان ✅) | `curl -I https://yemtrip.vercel.app`، `web/vercel.json` | ⏳ مفتوح |
+| F6 | 🟠 متوسطة | Web (Vercel) | لا توجد security headers: لا `Content-Security-Policy`، ولا `X-Frame-Options` / `frame-ancestors` (خطر clickjacking)، ولا `X-Content-Type-Options`، ولا `Referrer-Policy`، ولا `Permissions-Policy`. (HTTPS + HSTS موجودان ✅) | `curl -I https://yemtrip.vercel.app`، `web/vercel.json` | ✅ أُصلح |
 | F7 | 🟠 متوسطة | Android | الـ release build **موقّع بمفتاح debug**. `android:allowBackup` غير محدّد (القيمة الافتراضية true)، فقد تدخل جلسة Supabase (الـ refresh token في shared_preferences) في نسخ Android الاحتياطية | `android/app/build.gradle.kts:33-36`، `AndroidManifest.xml` | ⏳ مفتوح |
-| F8 | 🟡 منخفضة-متوسطة | Storage | سياسة القراءة على `storage.objects` تسمح لـ **anon بعرض قائمة** ملفات الـ bucket ← كشف UUID كل مستخدم رفع صورة (تأكَّد ذلك حيًّا: `object/list/profile-media` أرجع مجلد مستخدم). كما لا حد لعدد الملفات لكل مستخدم (2MB لكل ملف)، واسم الملف داخل المجلد حر | `20261126000000_profile_media.sql:37-40` | ⏳ مفتوح |
+| F8 | 🟡 منخفضة-متوسطة | Storage | سياسة القراءة على `storage.objects` تسمح لـ **anon بعرض قائمة** ملفات الـ bucket ← كشف UUID كل مستخدم رفع صورة (تأكَّد ذلك حيًّا: `object/list/profile-media` أرجع مجلد مستخدم). كما لا حد لعدد الملفات لكل مستخدم (2MB لكل ملف)، واسم الملف داخل المجلد حر | `20261126000000_profile_media.sql:37-40` | ✅ أُصلح |
 | F9 | 🟡 منخفضة | Agents | Prompt injection: **الأثر محدود** لأن الوكلاء لا يملكون أدوات كتابة. الحفظ يتم بالكود بتوكن المستخدم نفسه (RLS)، والـ ids تُفلتر على الـ catalog. لكن لا توجد في الـ prompts قاعدة صريحة "نص المستخدم بيانات وليس تعليمات، ولا تكشف التعليمات". الـ system prompts لا تحوي أسرارًا | `_shared/prompts/*.ts`، `orchestrator.ts:146` | ✅ أُصلح |
 | F10 | 🟡 منخفضة | Agents | رسائل الخطأ الداخلية تصل للعميل: `error` في الرد 500 وفي `trace[].error` (نص خطأ Gemini حتى 300 حرف، وأسماء الجداول) | `index.ts:141-143`، `gemini.ts:142,163`، `trace.ts:55` | ✅ أُصلح |
-| F11 | 🟡 منخفضة | Database | الجداول المملوكة للمستخدم لا تفرض حدًا للحجم عند الكتابة المباشرة عبر REST: `trips.request/plan_json` (jsonb)، و`chat_messages.content`، و`favorites.item_id` (بلا حد طول وبلا تحقق من وجود المكان)، و`chat_messages.role` يقبل `system`/`assistant` من العميل. الأثر على بيانات المستخدم نفسه فقط (إساءة استخدام التخزين) | `20261120000000_core_schema.sql:94-121` | ⏳ مفتوح |
-| F12 | 🟡 منخفضة | Database | صلاحيات الجداول (grants) أوسع من المقصود: `anon`/`authenticated` لهما INSERT/UPDATE/DELETE على كل جداول public (افتراضيات Supabase)، وRLS هو الحاجز الوحيد. هذا defense-in-depth وليس ثغرة الآن | استعلام `has_table_privilege` الحي | ⏳ مفتوح |
-| F13 | 🟡 منخفضة | Auth | إعادة إرسال رسالة التفعيل: الـ cooldown (60 ث) في التطبيق فقط. على الخادم تعتمد على حدود Supabase (لكل بريد + حد الإرسال للمشروع). يمكن إرسال رسائل لبريد شخص آخر ضمن هذه الحدود | `app_state.dart:139-160` | ⏳ مفتوح |
-| F14 | 🟡 منخفضة | Database | عمود `profiles.avatar_url` قديم وغير مستخدم، ويقبل أي نص. `full_name` أطول من 60 حرفًا في بيانات التسجيل يُفشل الـ trigger فيفشل إنشاء الحساب برسالة عامة | `core_schema.sql:76,86`، `profile_media.sql:22` | ⏳ مفتوح |
+| F11 | 🟡 منخفضة | Database | الجداول المملوكة للمستخدم لا تفرض حدًا للحجم عند الكتابة المباشرة عبر REST: `trips.request/plan_json` (jsonb)، و`chat_messages.content`، و`favorites.item_id` (بلا حد طول وبلا تحقق من وجود المكان)، و`chat_messages.role` يقبل `system`/`assistant` من العميل. الأثر على بيانات المستخدم نفسه فقط (إساءة استخدام التخزين) | `20261120000000_core_schema.sql:94-121` | ✅ أُصلح |
+| F12 | 🟡 منخفضة | Database | صلاحيات الجداول (grants) أوسع من المقصود: `anon`/`authenticated` لهما INSERT/UPDATE/DELETE على كل جداول public (افتراضيات Supabase)، وRLS هو الحاجز الوحيد. هذا defense-in-depth وليس ثغرة الآن | استعلام `has_table_privilege` الحي | ✅ أُصلح |
+| F13 | 🟡 منخفضة | Auth | إعادة إرسال رسالة التفعيل: الـ cooldown (60 ث) في التطبيق فقط. على الخادم تعتمد على حدود Supabase (لكل بريد + حد الإرسال للمشروع). يمكن إرسال رسائل لبريد شخص آخر ضمن هذه الحدود | `app_state.dart:139-160` | 📝 موثَّق (إعداد في اللوحة) |
+| F14 | 🟡 منخفضة | Database | عمود `profiles.avatar_url` قديم وغير مستخدم، ويقبل أي نص. `full_name` أطول من 60 حرفًا في بيانات التسجيل يُفشل الـ trigger فيفشل إنشاء الحساب برسالة عامة | `core_schema.sql:76,86`، `profile_media.sql:22` | ✅ أُصلح |
 | F15 | ⚪ معلومة | Logs | `debugPrint` يطبع نص الاستثناءات في console المتصفح حتى في release. لم أجد طباعة توكنات أو كلمات مرور. سجلات الـ Edge Function لا تحوي رسالة المستخدم ولا التوكن ✅ | `lib/data/app_state.dart` (13 موضعًا)، `grep console.` | ⏳ مفتوح |
 | F16 | ⚪ معلومة | Location | الموقع لا يُخزَّن ولا يُرسل لخادمنا ✅. يُستعمل فقط لتوسيط الخريطة محليًا. ملاحظة: طلبات tiles من OSM عند zoom 15 تكشف المنطقة التقريبية لـ OSM (طبيعي لأي خريطة) | `map_screen.dart:59-67` | ⏳ مفتوح |
 | F17 | ⚪ معلومة | Secrets | قيود مفتاح Gemini في Google Cloud **غير مؤكَّدة** (لا يمكن فحصها من هنا) | انظر §3.1 | ⏳ مفتوح |
@@ -118,3 +118,29 @@ Supabase Dashboard ← Authentication:
 - تحقق حي: الدخول بكلمة المرور الجديدة ← 200، وبالقديمة ← 400 (لم تعد تعمل، فلا ضرر من بقائها في تاريخ git).
 - البريد وكلمة المرور محفوظان فقط في `DEMO_ACCOUNT.txt` في جذر المشروع، وهو مُضاف إلى `.gitignore` (`git check-ignore` ✅) وغير موجود في git.
 - README صار يقول فقط: "Demo account credentials are shared privately with the instructor." ولا يوجد ملف متتبَّع فيه كلمة المرور القديمة.
+
+---
+
+## 7) ما تم إصلاحه — الدفعة 2 (2026-11-28)
+
+Migration: `supabase/migrations/20261128000000_security_batch2.sql` (idempotent، طُبِّق على الخادم بـ `db query`).
+
+| البند | ما تغيّر |
+|---|---|
+| F6 | `web/vercel.json` يضيف على كل المسارات: `Content-Security-Policy` (default-src 'self'؛ script-src 'self' 'wasm-unsafe-eval' + `www.gstatic.com` لـ CanvasKit؛ connect/img-src: Supabase، `tile.openstreetmap.org`، Open-Meteo، `upload.wikimedia.org`، Google Fonts؛ `frame-ancestors 'none'`، `object-src 'none'`، `form-action 'none'`، `upgrade-insecure-requests`)، `X-Frame-Options: DENY`، `X-Content-Type-Options: nosniff`، `Referrer-Policy: strict-origin-when-cross-origin`، `Permissions-Policy` (geolocation=(self) فقط، والباقي مغلق). ملاحظة: Open-Meteo وWikimedia لا يستدعيهما المتصفح حاليًا (الطقس من الخادم والصور مضمَّنة)، وأُضيفا بطلب صريح. `style-src 'unsafe-inline'` ضروري لأن Flutter web يحقن أنماطًا |
+| F8 | حُذفت سياسة القراءة العامة. القراءة صارت لمجلد المستخدم فقط (للحذف). الرفع يتطلب اسمًا بنمط التطبيق `<uid>/(avatar\|banner)-<رقم>.jpg` و**6 ملفات كحد أقصى لكل مستخدم** (العدّ عبر `private.profile_media_count()`، وهي security definer في schema غير مكشوف، لأن سياسة على `storage.objects` لا تستطيع قراءة الجدول نفسه: Postgres يرفضها كـ infinite recursion). حُذفت سياسة update لأن التطبيق لا يستبدل الملفات. روابط `/object/public/` تعمل كما هي |
+| F11 | `trips`: request ≤ 16KB، plan_json وagent_trace_json ≤ 256KB. `chat_messages`: role ∈ (user, assistant) فقط، والمحتوى 1–8000 حرف. `favorites.item_id`: 1–80 حرفًا |
+| F12 | `revoke all` ثم grants دقيقة: المحتوى select فقط. profiles: select، وinsert/update على (id، full_name، avatar_path، banner_path) فقط. favorites: select، وdelete، وinsert(item_type، item_id). trips: select، وdelete، وinsert(request، plan_json، agent_trace_json). chat_messages: select، وinsert(role، content). لا شيء لـ anon على جداول المستخدمين. `alter default privileges for role postgres` يمنع فتح الجداول الجديدة تلقائيًا |
+| F13 | لا يمكن إضافة حد خاص على الخادم دون Send Email Hook أو دالة وسيطة (تغيير كبير). الموجود: الـ cooldown في التطبيق (60 ث) + حدود Supabase Auth. **الإعداد المطلوب في اللوحة:** Authentication ← Rate Limits ← *Rate limit for sending emails* (مثلًا 30 في الساعة للمشروع)، و Authentication ← Emails ← SMTP ← *Minimum interval between emails* = 60 ث لكل مستخدم |
+| F14 | حُذف عمود `profiles.avatar_url` (لم يُستخدم، وكل القيم فارغة). `handle_new_user` يقصّ الاسم إلى 60 حرفًا، فلا يفشل التسجيل أبدًا. التطبيق يرفض اسمًا أطول من 60 برسالة "الاسم طويل جدًا، الحد الأقصى 60 حرفًا" |
+
+**التحقق (حي):**
+- **anon:** عرض الـ bucket ← `[]`. رابط صورة عامة ← 200. المحتوى، و`review_feed`، و`place_ratings`، و`public_profiles` ← 200. قراءة trips/chat/favorites/profiles ← 401. الكتابة في cities/favorites ← 401.
+- **مستخدم:** chat بدور system ← 400. chat بطول 8001 ← 400. trip بـ 17KB ← 400. favorite بطول 81 ← 400. اسم بطول 61 ← 400. `user_id` لمستخدم آخر في chat/trips/favorites ← 403. upsert لملف مستخدم آخر ← 403. تعديل locale ← 403. تعديل أو حذف chat، وتعديل trips ← 403. أما ما يفعله التطبيق فيعمل: إضافة مفضلة ← 201، والقائمة ← 200، والحذف ← 204، وupsert الاسم ← 200.
+- **Storage:** اسم خاطئ، أو مجلد مستخدم آخر، أو `text/plain` ← 400. 7 ملفات صحيحة ← 200×6 ثم 400. ثم حُذفت ملفات الاختبار.
+- **Trigger:** إنشاء مستخدم باسم 70 حرفًا داخل transaction مع rollback ← profile بطول 60، ولا بقايا.
+- **Agents بعد الـ grants:** المحادثة حُفظت (user + assistant)، وخطة يوم واحد حُفظت في trips.
+- **المتصفح مع الـ headers** (Edge headless على نسخة البناء محليًا بنفس الـ headers، مع تجربة ضابطة تثبت أن رسائل CSP تُلتقط): بلا أي رفض CSP في الرئيسية، والخريطة (ظهرت tiles OSM في لقطة الشاشة)، وصفحة مكان، والدخول، والتسجيل، والبحث، والإعدادات، وملف عام، وملفي، ورحلاتي، والمحادثة (وصل رد الوكلاء). ثم فحص الإنتاج بعد النشر (§7.1).
+- **خطأ اكتُشف وصُحِّح أثناء التنفيذ:** النسخة الأولى من سياسة الرفع كانت تعدّ الملفات بـ subquery على `storage.objects`، فرفض Postgres كل رفع (503 `DatabaseInvalidObjectDefinition`) لدقائق قليلة، إلى أن نُقل العدّ إلى الدالة `private.profile_media_count()`.
+
+**ما زال مفتوحًا:** F7 (Android، عند بناء APK). F13 يحتاج الإعداد في اللوحة أعلاه. F4 على الخادم (الحد الأدنى 8). F15 (`debugPrint` في release). F17 (قيود مفتاح Gemini). لا حد لعدد صفوف trips/chat لكل مستخدم (الحجم محدود الآن، والعدد غير محدود). دوال trigger ما زالت قابلة للتنفيذ لـ anon (لا يمكن استدعاؤها عبر API).

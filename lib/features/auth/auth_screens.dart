@@ -99,6 +99,8 @@ class _RememberMeState extends State<_RememberMe> {
 /// under the old rule can still log in.
 String? _validate({String? name, required String email, required String password, bool newPassword = false}) {
   if ((name != null && name.trim().isEmpty) || email.trim().isEmpty || password.isEmpty) return 'err_fill_fields';
+  // Same limit as the server (profiles.full_name ≤ 60; the sign-up trigger trims it).
+  if (name != null && name.trim().length > AppState.maxNameLength) return 'err_name_too_long';
   if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email.trim())) return 'err_invalid_email';
   if (newPassword) return newPasswordError(password);
   return null;
