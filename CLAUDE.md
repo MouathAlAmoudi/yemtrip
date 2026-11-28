@@ -11,7 +11,7 @@
 8. After every change: `flutter analyze` has no issues, all tests pass, and new logic gets a test. Never say tests passed unless you ran them.
 9. Performance: lazy lists, properly sized and cached images, no unnecessary Gemini calls, stay within the 120 s agents time budget.
 10. Errors: a clear Arabic message with a retry button.
-11. After every change: update CLAUDE.md and README if needed, make a commit, and deploy with `tool/deploy_web.ps1` when the change affects the web app.
+11. After every change: update CLAUDE.md and README if needed, make a commit, push to GitHub, and deploy with `tool/deploy_web.ps1` when the change affects the web app.
 12. For big changes: propose a plan first and wait for my approval.
 
 Smart Yemen tourism app (Flutter). Arabic-first (RTL) with an English toggle.
