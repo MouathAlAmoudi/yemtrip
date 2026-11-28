@@ -11,17 +11,6 @@ import '../data/app_state.dart';
 import 'app_icon.dart';
 import 'buttons.dart';
 
-/// 112500 → "112.500" (the Figma screens use a dot as thousands separator).
-String formatNumber(int n) {
-  final s = n.toString();
-  final b = StringBuffer();
-  for (var i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
-    b.write(s[i]);
-  }
-  return b.toString();
-}
-
 /// Rounded image with a soft placeholder. Paths starting with `assets/` are
 /// bundled; http(s) URLs (e.g. Supabase Storage) are loaded from the network.
 class AppImage extends StatelessWidget {

@@ -5,7 +5,8 @@
 //
 // POST { message, lang?, history?: [{role: "user"|"assistant", text}] (last 10),
 //        form?: {city, days, interests[], start_date, place_ids[]}, save_chat?: boolean }
-// Old fields still work: days, start_date (= form).
+// Top-level days / start_date are still read as form fields (kept for old clients).
+// Limits on every field: _shared/input.ts. Errors: _shared/errors.ts. Docs: docs/agents.md.
 
 import { lastModelUsed, withDeadline } from "../_shared/gemini.ts";
 import { Trace } from "../_shared/trace.ts";

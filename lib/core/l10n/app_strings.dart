@@ -166,7 +166,6 @@ const Map<String, List<String>> _strings = {
     'I help you plan your trip with confidence and answer your questions about Yemen, its landmarks, and everything YemTrip.'
   ],
   'chat_hint': ['ابدأ المحادثة', 'Start the conversation'],
-  'chat_typing': ['يمن AI يكتب...', 'YEM AI is typing...'],
   'chat_suggest1': ['خطط لي رحلة 3 أيام في المكلا', 'Plan me a 3-day trip in Mukalla'],
   'chat_suggest2': ['ما أفضل وقت لزيارة سقطرى؟', "What's the best time to visit Socotra?"],
   'chat_suggest3': ['أين أجد أكلات حضرمية؟', 'Where can I find Hadrami food?'],
@@ -197,13 +196,11 @@ const Map<String, List<String>> _strings = {
   'plan_days': ['عدد الأيام', 'Number of days'],
   'plan_interests': ['اهتماماتك', 'Your interests'],
   'plan_generate': ['أنشئ خطتي', 'Generate my plan'],
-  'plan_generating': ['يمن AI يجهز خطتك...', 'YEMAI is preparing your plan...'],
   'plan_pick_interest': ['اختر اهتمامًا واحدًا على الأقل', 'Pick at least one interest'],
   'plan_saved': ['تم حفظ الخطة في رحلاتي', 'Plan saved to My Trips'],
   'trip_to': ['رحلة إلى', 'Trip to'],
   'no_trips': ['لا توجد رحلات محفوظة بعد', 'No saved trips yet'],
   'no_trips_body': ['أنشئ أول خطة رحلة مع يمن AI', 'Create your first trip plan with YEMAI'],
-  'created': ['أنشئت', 'Created'],
   'delete': ['حذف', 'Delete'],
   'free_time': ['وقت حر لاستكشاف المدينة', 'Free time to explore the city'],
   'morning': ['صباحًا', 'Morning'],
@@ -391,6 +388,10 @@ const Map<String, List<String>> _strings = {
   'trips_failed': ['تعذّر تحميل رحلاتك. تحقق من الإنترنت.', "Couldn't load your trips. Check your internet."],
   'trip_not_found': ['هذه الخطة غير موجودة', 'This plan was not found'],
 };
+
+/// Every key with its [Arabic, English] text (only for the completeness test).
+@visibleForTesting
+Map<String, List<String>> get allStringsForTest => _strings;
 
 extension TrX on BuildContext {
   String tr(String key) {

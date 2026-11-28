@@ -9,7 +9,8 @@ import 'backend.dart';
 import 'catalog.dart';
 import 'models.dart';
 
-/// Reads content and handles auth + favorites with Supabase.
+/// The real [Backend]: content, auth, profile + media, reviews, favorites,
+/// trips, chat history and the YEMAI agents function, all through Supabase.
 class SupabaseBackend implements Backend {
   SupabaseBackend(this._db);
   final SupabaseClient _db;

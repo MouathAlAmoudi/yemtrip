@@ -1,0 +1,45 @@
+# Checks on every push / pull request to master (CLAUDE.md rule 8).
+# No secrets and no deploy here: tests use the fake backend, deploy stays tool/deploy_web.ps1.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  flutter:
+    name: Flutter analyze + test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0 # keep equal to the local version (CLAUDE.md "Tech stack")
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test --reporter=expanded
+
+  deno:
+    name: Agents (Deno) check + test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno check supabase/functions/agents/index.ts
+      - run: deno test --allow-env supabase/functions/_shared/

@@ -43,6 +43,56 @@ flutter test
 and with large text, and fails on any overflow. Add `--dart-define=SCREENSHOTS=true` to save PNGs to
 `build/screens/`.
 
+## For developers
+
+New to the project? Read in this order: this README → the top of [CLAUDE.md](CLAUDE.md) (project rules +
+"Start here") → [docs/agents.md](docs/agents.md) (YEMAI agents).
+
+**Tools:** Flutter 3.50 (Dart 3.14), Node.js (for `npx supabase`, `npx deno`, `npx vercel`), PowerShell
+(the scripts in `tool/` are `.ps1`). Docker is **not** needed: we work against the linked Supabase project.
+
+**Where the code is:**
+
+| What | Where |
+|---|---|
+| Screens | `lib/features/<screen>/` |
+| Shared widgets | `lib/widgets/` |
+| All UI texts (Arabic + English) | `lib/core/l10n/app_strings.dart` |
+| App state (one `AppState`) | `lib/data/app_state.dart` |
+| Server calls | `lib/data/backend.dart` (interface) + `supabase_backend.dart`; tests use `test/support/fake_backend.dart` |
+| YEMAI agents (Edge Function) | `supabase/functions/` (see docs/agents.md) |
+| Database | `supabase/migrations/` (schema, RLS) + `supabase/seed.sql` (content, source of truth) |
+
+**All checks** (run before every commit; GitHub Actions runs the same on every push, see
+`.github/workflows/ci.yml`):
+
+```
+flutter analyze
+flutter test
+npx deno check supabase/functions/agents/index.ts
+npx deno test --allow-env supabase/functions/_shared/
+```
+
+**Deploy the agents function:** `npx supabase functions deploy agents --yes`. Secrets
+(`npx supabase secrets set NAME=value`): `GEMINI_API_KEY` (required); optional `GEMINI_MODEL`,
+`GEMINI_FALLBACK_MODEL`, `GEMINI_THINKING_LEVEL` (see docs/agents.md).
+
+**Change the database:**
+
+1. Add a new file `supabase/migrations/<YYYYMMDDHHMMSS>_<name>.sql`. Write it so it can run twice
+   (`if not exists`, `create or replace`, `drop policy if exists`…), enable RLS on every new table and give
+   explicit grants (default privileges are revoked).
+2. Apply it: `npx supabase db query --remote --yes -f supabase/migrations/<file>.sql` (no DB password needed).
+3. Content changes go in `supabase/seed.sql` (re-runnable): `npx supabase db query --remote --yes -f supabase/seed.sql`.
+
+> **Note on the migration history:** on the live project only `20261120000000_core_schema` is recorded as
+> applied; the later files were applied with `db query`, so they are not in the history. Do **not** run
+> `npx supabase db push` on the live project until the history is repaired (it would try to run them again).
+> For a brand-new empty project `db push --include-seed` is fine.
+
+**Deploy the web app:** only with `tool/deploy_web.ps1` (see Deploy below). Never build the web app with
+`.env` (it holds other tokens).
+
 ## Demo account
 
 Demo account credentials are shared privately with the instructor.
@@ -95,10 +145,12 @@ git-ignored) before publishing to Google Play.
 
 ```
 npx supabase link --project-ref <project-ref>
-npx supabase db push --remote --include-seed     # schema + content (needs the DB password)
+npx supabase db push --remote --include-seed     # NEW empty project only: schema + content (needs the DB password)
 npx supabase secrets set GEMINI_API_KEY=...       # Gemini key for the agents
-npx supabase functions deploy agents
+npx supabase functions deploy agents --yes
 ```
+
+On the existing project, apply changes with `db query` (see "For developers" above).
 
 Without the DB password a single SQL file can be applied with
 `npx supabase db query --remote --yes -f <file.sql>`.

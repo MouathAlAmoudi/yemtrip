@@ -72,7 +72,6 @@ class AppTextStyles {
   // Cards
   late final cardTitle = AppText.plex(16, FontWeight.w600, lh: 24, color: p.textPrimary);
   late final cardLocation = AppText.plex(12, FontWeight.w500, lh: 16, color: p.textSecondary);
-  late final price = AppText.plex(14, FontWeight.w700, lh: 19, color: p.primaryDark);
   late final rating = AppText.plex(14, FontWeight.w500, lh: 22, color: p.textDisabled);
   late final homeCardTitle = AppText.plex(16, FontWeight.w600, lh: 24, color: p.textCard);
   late final homeCardAddress = AppText.plex(10, FontWeight.w400, lh: 14, color: p.textCard);

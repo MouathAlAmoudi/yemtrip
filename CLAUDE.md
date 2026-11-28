@@ -22,6 +22,13 @@ multi-agent AI assistant ("YEMAI").
 **No prices are shown anywhere** (removed 2026-11-26; the Price filter chip only says "قريبًا"). The DB still has `price_yer`, unused by the app. "Book" buttons were replaced by
 **"Add to my plan"** and **"Ask YEMAI"**.
 
+## Start here (new teammate)
+1. Setup, checks, DB changes and deploy: README → "Run locally" + "For developers".
+2. Code map: "Folder structure" below. Screens in `lib/features/`, state in `lib/data/app_state.dart`, server calls behind `lib/data/backend.dart` (tests use `test/support/fake_backend.dart`), texts in `lib/core/l10n/app_strings.dart`.
+3. Agents: `docs/agents.md` (flow, limits, errors, secrets). Server code in `supabase/functions/`.
+4. Before every commit: `flutter analyze`, `flutter test`, `npx deno check supabase/functions/agents/index.ts`, `npx deno test --allow-env supabase/functions/_shared/`. CI (`.github/workflows/ci.yml`) runs the same on every push to `master`.
+5. The long sections below ("Decisions made", "Agents progress", "Security", "Performance") are the decision log: read the part about what you change.
+
 ## Tech stack
 - Flutter 3.50 / Dart 3.14, targets: **web + Android**. Import `package:material_ui/material_ui.dart` (not `flutter/material.dart`).
 - go_router (StatefulShellRoute for the 5 tabs), flutter_svg, google_fonts (fonts **bundled** in `assets/google_fonts`, runtime fetching off).
@@ -49,12 +56,13 @@ lib/
 assets/ images (photos ≤ 1600 px + `images/thumb/` 360 px short side, made by `test/tool_image_gen_test.dart`), icons (Figma SVGs), logo (logo.svg), google_fonts
 design/  Figma PNG exports + logo.svg (source of truth for visuals)
 tool/app_icon/  PNG sources for the launcher icon; tool/build_web.ps1  safe web build; tool/deploy_web.ps1  build + Vercel production deploy
-test/    smoke test of every screen (AR+EN), layout matrix (360/tablet, light/dark, big text), agents, location, map links, theme, Supabase parsing/auth/favorites (fake backend; fixtures in test/support)
+test/    smoke test of every screen (AR+EN), layout matrix (360/tablet, light/dark, big text), agents, location, map links, theme, Supabase parsing/auth/favorites, strings completeness (strings_test) (fake backend; fixtures in test/support)
 CREDITS.md  photo/map/font licenses — keep updated
 ```
 
 ## Design rules
 - Brand colors: green **#00A8A8**, brown **#564140**, white **#F7FBFC**. Light theme keeps the exact Figma tokens (primary #16D1AF, etc., in `app_colors.dart`); dark theme is built on the brand colors.
+- **Accepted exception to the brand colors (decided 2026-11-29, DS1 of `docs/audits/maintainability_report.md`):** colors that carry a meaning stay: one color per agent (`AgentMeta` in `features/yemai/agent_ui.dart`), weather (rain blue, heat/`revisionColor`), tip groups in the trip details (`trip_result_view.dart`), the red favorite heart, the place-type marker colors on the map. Don't add other non-brand colors without asking.
 - Never hard-code neutral colors: use `context.palette.*` and `context.text.*` so light/dark both work. Text styles come from Figma (IBM Plex Sans Arabic; Urbanist for the wordmark). Don't change fonts.
 - Arabic RTL first: use `EdgeInsetsDirectional`/`AlignmentDirectional`; every string in both languages.
 - Dark mode: Light / Dark / System toggle in Settings, saved with shared_preferences.
@@ -95,15 +103,15 @@ Full UI of all screens matching Figma, AR/EN + RTL, dark mode, real map + GPS + 
 - `20261126010000_reviews.sql` (applied 2026-11-26 with `db query`, idempotent): drops `rating`/`reviews_count` from landmarks/hotels/events; `reviews` + RLS (read: anon+authenticated; insert/update/delete: own `user_id = auth.uid()`; column grants: insert item_type/item_id/rating/comment, update rating/comment only); views `place_ratings` (security_invoker), `review_feed` and `public_profiles` (owner rights on purpose, only id/name/avatar/banner — no email; public_profiles only for users with a review). Checked live: anon write 401, other user's update/delete = 0 rows, duplicate 409, rating 6 / 501 chars 400, unknown place 409, fake user_id 403, changing item_id 403, own edit/delete 204, profiles table unreadable by anon.
 - Seed: `supabase/seed.sql` (re-runnable; truncates content tables) = **the source of truth for content**. 9 cities, 21 landmarks, 4 hotels, 4 events. All added places now have Commons photos (CREDITS.md) and OSM/Wikidata coordinates.
 - Applied to the project on 2026-11-20 (seed re-applied the same day with photos + coordinates).
-- Future pushes: `npx supabase db push --remote --include-seed` (needs the DB password). Or `npx supabase db query --remote --yes -f supabase/seed.sql` (no password; `--read-only` for selects).
+- Applying changes: `npx supabase db query --remote --yes -f <file.sql>` (no password; `--read-only` for selects). **Migration history (checked live 2026-11-29): only `20261120000000_core_schema` is recorded**; the later migrations were applied with `db query`. Don't use `db push` on the live project until the history is repaired (batch 2). `db push --include-seed` is only for a new empty project.
 - Auth settings: email confirmation is **on** (`mailer_autoconfirm=false`). Demo user (pre-confirmed via Admin API): email + password only in the git-ignored local file `DEMO_ACCOUNT.txt` (password rotated 2026-11-28, F5; README only says it is shared privately with the instructor). Never print or commit it.
 
 ## Left to do
 1. **Data**: offline cache of content; reporting/moderation of reviews.
 2. **Auth**: Google/Facebook/Instagram sign-in, forgot password. Dashboard steps for the activation email + Gmail SMTP: `docs/supabase_email_setup.md`.
-3. **The 5 AI agents** of YEMAI — see "Agents design" below. All 5 built (see `docs/agents.md`).
-4. **Agents in the app — done.** Ideas: stream real progress instead of the timed stages, link a chat reply from history to its saved plan.
-5. Before release: real photos/rights for hotels & events, exact coordinates for the approximate places, a map tile provider for production traffic, a release keystore for Android, in-app photo credits page, set Supabase Auth Site URL + Redirect URLs to `https://yemtrip.vercel.app` (see README).
+3. **Agents (ideas, all 5 agents are built and connected):** stream real progress instead of the timed stages, link a chat reply from history to its saved plan.
+4. Before release: real photos/rights for hotels & events, exact coordinates for the approximate places, a map tile provider for production traffic, a release keystore for Android, in-app photo credits page.
+5. **Maintainability** (`docs/audits/maintainability_report.md`): batch 1 done 2026-11-29; batch 2 proposed (migration history repair, error style E1, shared error/retry UI U1, split `orchestrator.ts` A1 and `trip_screens.dart` S1).
 
 ## Agents design (agreed 2026-11-20)
 Each agent: its own prompt file in `_shared/prompts/`, typed JSON input/output, its own Gemini call, and every step logged to the trace.
@@ -116,7 +124,7 @@ Each agent: its own prompt file in `_shared/prompts/`, typed JSON input/output, 
 Rules: answer in Arabic by default, English if the user writes in English. Save finished plans with their full agent trace in `trips`, chat messages in `chat_messages`. The app will show a "كيف اشتغل الوكلاء" timeline from the trace.
 
 ## Agents progress
-- **Step A — done (2026-11-20).** Edge Function `supabase/functions/agents/` deployed = single entry point (POST, CORS, JWT required). For now it only sends a test prompt (`{"message": "..."}`, optional) to Gemini and returns `{ok, model, reply, trace}`. Tested OK (~1–2s). **Open issue:** the main model `gemini-flash-latest` answers 429 "exceeded your current quota" for this API key, so replies currently come from the fallback — check the key's quota/billing in AI Studio.
+- **Step A — done (2026-11-20).** Edge Function `supabase/functions/agents/` deployed = single entry point (POST, CORS, JWT required). For now it only sends a test prompt (`{"message": "..."}`, optional) to Gemini and returns `{ok, model, reply, trace}`. Tested OK (~1–2s). (At the time `gemini-flash-latest` answered 429 for this key; both models now default to Flash-Lite, see below.)
 - Shared: `_shared/gemini.ts` (`callGeminiJson`, generateContent with JSON output, 25s per attempt, 110s total, retries 429/5xx with backoff, switches between main and fallback model; env `GEMINI_API_KEY`, optional `GEMINI_MODEL` and `GEMINI_FALLBACK_MODEL` — **both default to Flash-Lite `gemini-3.5-flash-lite`** for now (quota). To switch back later: secrets `GEMINI_MODEL=gemini-flash-latest`, `GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite`. `gemini-2.5-flash` is no longer available to new keys), `_shared/trace.ts` (`Trace.step()` records agent, input/output summary, time, duration, revision round). `_shared/prompts/` empty — one prompt file per agent later.
 - Secret: `npx supabase secrets set GEMINI_API_KEY=...`. Deploy: `npx supabase functions deploy agents`.
 - **Step B1 — done (2026-11-20).** Agents 2 + 3 built and deployed. `agents/index.ts` now takes `{"message": "...", "lang"?: "ar"|"en"}` (lang auto-detected) and runs Discovery → Expert (fixed order until the Orchestrator exists). Returns `{ok, lang, model, interests, city_ids, places[{id|null, type, name, city, city_id, reason, from_db, lat, lng, details{history, nature, activities[], best_time, tip}}], trace}`. Files: `_shared/catalog.ts` (loads cities/landmarks/hotels/events via REST with the anon key; compact prompt text), `_shared/lang.ts`, `_shared/agents/{discovery,expert}.ts`, `_shared/prompts/{discovery,expert}.ts`. Discovery keeps only ids that exist in the DB (others → `id: null, type: "external"`, max 2). Test "أماكن تاريخية في حضرموت" → shibam, bqshan, seiyun_palace, ghuwaizi; ~13s total (discovery ~2s, expert ~7s).
@@ -167,4 +175,5 @@ Rules: answer in Arabic by default, English if the user writes in English. Save 
 - Deploy agents: `npx supabase functions deploy agents --yes` (the CLI needs `--yes` in agent mode).
 - Icons: `flutter test test/tool_icon_gen_test.dart --dart-define=GEN_ICONS=true` then `dart run flutter_launcher_icons`.
 - Photos (after adding/changing one): `flutter test test/tool_image_gen_test.dart --dart-define=GEN_IMAGES=true`.
-- Agents unit tests: `npx deno test --allow-env supabase/functions/_shared/`; type check: `npx deno check supabase/functions/agents/index.ts`.
+- Agents unit tests: `npx deno test --allow-env supabase/functions/_shared/` (input caps, errors, geo, lang/smalltalk, order check, weather, details cache); type check: `npx deno check supabase/functions/agents/index.ts`.
+- CI: `.github/workflows/ci.yml` (GitHub Actions, on push/PR to `master`): Flutter 3.50.0 analyze + test, Deno check + test. No secrets, no deploy. Check a run: `gh run list --limit 3`.
