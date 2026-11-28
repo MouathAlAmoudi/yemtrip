@@ -60,6 +60,7 @@ CREDITS.md  photo/map/font licenses — keep updated
 - Dark mode: Light / Dark / System toggle in Settings, saved with shared_preferences.
 - Images: `BoxFit.cover`, free-licensed (Wikimedia Commons) and listed in CREDITS.md. Always show them with `AppImage` (it picks the thumbnail for small boxes). New/changed photo → run the image tool (see Commands) and give a changed photo a new file name (the web caches images for 1 week).
 - Logo: only via `YemtripLogo` widget (`assets/logo/logo.svg`).
+- `CircleIconButton` (details back/favorite) is white in both themes: icons on it use `CircleIconButton.iconColor` (#000), never `palette.black` (white in dark mode). Favorite: dark outline heart / red filled Figma heart (test in `browse_profile_test.dart`).
 - **Flat design, no shadows or elevation anywhere** (light + dark). Cards get a 1px border: `context.palette.cardOutline` / `cardBorder` (#E6E8E8 light, #2A3536 dark). Never add BoxShadow or elevation.
 - Small product-style cards, filters as pill chips, bottom nav: Home, Landmarks, Hotels, Events, Account.
 

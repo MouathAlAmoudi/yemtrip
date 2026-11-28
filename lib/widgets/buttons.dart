@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/app_strings.dart';
+import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
 import 'app_icon.dart';
 
@@ -150,6 +151,10 @@ class CircleIconButton extends StatelessWidget {
   final Widget child;
   final VoidCallback onPressed;
   final double size;
+
+  /// Icons on this circle: it stays white in both themes, so they use the
+  /// light theme's dark text color (never `palette.black`, which is white in dark mode).
+  static const iconColor = AppColors.black;
 
   @override
   Widget build(BuildContext context) {

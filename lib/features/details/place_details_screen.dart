@@ -140,9 +140,11 @@ class _Hero extends StatelessWidget {
                                 ..hideCurrentSnackBar()
                                 ..showSnackBar(SnackBar(content: Text(ok ? done : failed)));
                             },
+                            // Red filled heart (Figma SVG) / dark outline: the circle is white in both themes.
                             child: fav
-                                ? const AppIcon(AppIcons.heart)
-                                : Icon(Icons.favorite_border_rounded, size: 24, color: context.palette.black),
+                                ? const AppIcon(AppIcons.heart, key: ValueKey('fav_on'))
+                                : const Icon(Icons.favorite_border_rounded,
+                                    key: ValueKey('fav_off'), size: 24, color: CircleIconButton.iconColor),
                           ),
                         ],
                       ),

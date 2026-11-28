@@ -9,11 +9,13 @@ import 'package:yemtrip/core/l10n/app_strings.dart';
 import 'package:yemtrip/core/media/image_prep.dart';
 import 'package:yemtrip/core/router/access.dart';
 import 'package:yemtrip/core/router/app_router.dart';
+import 'package:yemtrip/core/theme/app_colors.dart';
 import 'package:yemtrip/core/theme/app_theme.dart';
 import 'package:yemtrip/data/app_state.dart';
 import 'package:yemtrip/data/models.dart';
 import 'package:yemtrip/data/place_filter.dart';
 import 'package:yemtrip/main.dart';
+import 'package:yemtrip/widgets/app_icon.dart';
 import 'package:yemtrip/widgets/place_cards.dart';
 import 'package:yemtrip/widgets/user_media.dart';
 
@@ -289,5 +291,32 @@ void main() {
       expect(find.byType(ImageViewerPage), findsOneWidget);
       expect(find.byType(InteractiveViewer), findsOneWidget);
     });
+
+    // The favorite button is a white circle in both themes: the empty heart
+    // must stay dark (it was white on white in dark mode), the saved one red.
+    for (final dark in [false, true]) {
+      testWidgets('details favorite heart is visible (${dark ? 'dark' : 'light'})', (tester) async {
+        final state = testState()..setThemeMode(dark ? ThemeMode.dark : ThemeMode.light);
+        await _pump(tester, state, '/place/socotra');
+
+        final circle = find.ancestor(of: find.byKey(const ValueKey('fav_off')), matching: find.byType(Material)).first;
+        expect(tester.widget<Material>(circle).color, Colors.white);
+        final empty = tester.widget<Icon>(find.byKey(const ValueKey('fav_off')));
+        expect(empty.color, AppColors.black);
+        expect(empty.icon, Icons.favorite_border_rounded);
+
+        await tester.tap(find.byKey(const ValueKey('fav_off')));
+        await tester.pumpAndSettle();
+        expect(state.isFavorite('socotra'), isTrue);
+        final full = tester.widget<AppIcon>(find.byKey(const ValueKey('fav_on')));
+        expect(full.asset, AppIcons.heart);
+        expect(full.color, isNull, reason: 'keeps the red fill of the Figma heart');
+        expect(find.byKey(const ValueKey('fav_off')), findsNothing);
+        await tester.pump(const Duration(seconds: 6)); // snack bar + late font frames
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump();
+      });
+    }
   });
 }
