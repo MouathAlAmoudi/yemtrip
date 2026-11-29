@@ -175,5 +175,6 @@ Rules: answer in Arabic by default, English if the user writes in English. Save 
 - Deploy agents: `npx supabase functions deploy agents --yes` (the CLI needs `--yes` in agent mode).
 - Icons: `flutter test test/tool_icon_gen_test.dart --dart-define=GEN_ICONS=true` then `dart run flutter_launcher_icons`.
 - Photos (after adding/changing one): `flutter test test/tool_image_gen_test.dart --dart-define=GEN_IMAGES=true`.
+- Final report (Arabic, HTML → PDF): `docs/report/kit/` (`report.html`, `SHOTS.md` = list of screenshots in `shots/`, taken from the live site at 390×844 @2x). Build: `python docs/report/kit/build_report.py OUT.pdf` (Playwright + installed Edge; env `DEMO_EMAIL`/`DEMO_PASSWORD`/`APP_FONT` only, filled into a temp copy in the git-ignored `docs/report/kit/_tmp/`). Never commit the PDF or put the demo password in a tracked file.
 - Agents unit tests: `npx deno test --allow-env supabase/functions/_shared/` (input caps, errors, geo, lang/smalltalk, order check, weather, details cache); type check: `npx deno check supabase/functions/agents/index.ts`.
 - CI: `.github/workflows/ci.yml` (GitHub Actions, on push/PR to `master`): Flutter 3.50.0 analyze + test, Deno check + test. No secrets, no deploy. Check a run: `gh run list --limit 3`.

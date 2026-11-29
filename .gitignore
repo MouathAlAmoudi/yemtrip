@@ -64,3 +64,6 @@ node_modules/
 
 # Demo account credentials (local only, shared privately)
 DEMO_ACCOUNT.txt
+
+# Report kit temp files
+docs/report/kit/_tmp/

@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>YEMTRIP — تقرير المشروع النهائي</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <svg width="210mm" height="297mm" viewBox="0 0 210 297" style="position:absolute;inset:0" preserveAspectRatio="none">
+    <defs><radialGradient id="cg" cx="50%" cy="38%" r="60%"><stop offset="0" stop-color="#11706F"/><stop offset="1" stop-color="#0B3B3C"/></radialGradient></defs>
+    <rect width="210" height="297" fill="url(#cg)"/>
+    <g fill="none" stroke="#1FC0BF" stroke-opacity=".16" stroke-width=".5">
+      <circle cx="105" cy="105" r="62"/><circle cx="105" cy="105" r="80"/><circle cx="105" cy="105" r="100"/><circle cx="105" cy="105" r="124"/>
+    </g>
+    <path d="M0 262 Q105 232 210 262 L210 297 L0 297Z" fill="#00A8A8" opacity=".95"/>
+    <path d="M0 270 Q105 244 210 270" stroke="#F7FBFC" stroke-width=".6" fill="none" opacity=".7"/>
+  </svg>
+  <div style="position:relative;padding:22mm 18mm 0;text-align:center">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:8.8pt">
+      <div style="display:flex;align-items:center;gap:4mm">
+        <img src="img/hu_logo.png" style="width:23mm;height:23mm;object-fit:contain;display:block">
+        <div style="text-align:right;opacity:.92;line-height:1.6">جامعة حضرموت<br>كلية الهندسة والبترول<br>قسم هندسة الحاسوب</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4mm">
+        <div style="text-align:center;opacity:.92;line-height:1.6">مقرر هندسة الذكاء الاصطناعي<br><span class="en">AI Engineering</span></div>
+        <img src="img/coe_logo.png" style="width:23mm;height:23mm;object-fit:contain;display:block">
+      </div>
+    </div>
+    <div style="width:62mm;height:62mm;margin:12mm auto 7mm;background:#F7FBFC;border-radius:16mm;box-shadow:0 18px 40px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center">
+      <img src="img/logo.svg" style="width:52mm">
+    </div>
+    <div class="en" style="font-size:40pt;font-weight:700;letter-spacing:1px;line-height:1">YEMTRIP</div>
+    <div style="font-size:16pt;font-weight:600;margin-top:5mm;color:#BFF0EF">منصة سياحية ذكية لاستكشاف اليمن وتخطيط الرحلات</div>
+    <div style="font-size:11pt;margin-top:2mm;opacity:.9">مبنية على نظام وكلاء ذكاء اصطناعي متعددين يتعاونون فعليًا <span class="en">(Multi‑Agent AI)</span></div>
+    <div class="chips" style="justify-content:center;margin-top:7mm">
+      <span class="chip" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff">Flutter</span>
+      <span class="chip" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff">Supabase</span>
+      <span class="chip" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff">Gemini</span>
+      <span class="chip" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff">Claude · Claude Code</span>
+      <span class="chip" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff">Figma</span>
+      <span class="chip" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff">Vercel</span>
+    </div>
+    <div style="margin:11mm auto 0;width:150mm;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:6mm;padding:6mm 8mm">
+      <div style="font-size:9pt;color:#BFF0EF;margin-bottom:3mm">إعداد الطلاب</div>
+      <div class="grid g2" style="gap:3mm 8mm;font-size:12pt;font-weight:600">
+        <div>معاذ محمد العمودي</div><div>حسام حميد شلامش</div>
+        <div>عمر عبدالحليم باهديله</div><div>عبدالرحمن عبدالله بامحمد</div>
+      </div>
+      <div style="margin-top:4mm;padding-top:3mm;border-top:1px solid rgba(255,255,255,.15);font-size:10pt">إشراف: <b>د. سهير الحضرمي</b></div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:9mm;left:0;right:0;text-align:center;color:#06393A;font-weight:600;font-size:10pt">
+    <span class="en">yemtrip.vercel.app</span> &nbsp;·&nbsp; نوفمبر 2026
+  </div>
+</section>
+
+<!-- ============ TOC + QUICK FACTS ============ -->
+<section class="pb">
+  <div class="sec"><div class="num">☰</div><h1>المحتويات</h1></div>
+  <div class="rule"></div>
+  <div class="toc">
+    <div><span class="n">1</span><b>مقدمة المشروع</b><span class="s">المشكلة، الفئة، الأهداف، البحث</span></div>
+    <div><span class="n">2</span><b>تحليل المتطلبات</b><span class="s">الوظيفية وغير الوظيفية</span></div>
+    <div><span class="n">3</span><b>تصميم النظام</b><span class="s">الوكلاء والبنية وتدفق العمل</span></div>
+    <div><span class="n">4</span><b>تصميم المنصة والهوية</b><span class="s">الشعار والألوان والواجهات</span></div>
+    <div><span class="n">5</span><b>التطوير بالذكاء الاصطناعي</b><span class="s">الأدوات والأوامر والتحسينات</span></div>
+    <div><span class="n">6</span><b>التنفيذ والاختبار</b><span class="s">الوظائف، أمثلة الوكلاء، النتائج</span></div>
+    <div><span class="n">7</span><b>نشر المنصة</b><span class="s">الاستضافة والخطوات والرابط</span></div>
+    <div><span class="n">8</span><b>النتائج والتحديات</b><span class="s">ما أُنجز وكيف تغلبنا</span></div>
+    <div><span class="n">9</span><b>الملاحق</b><span class="s">صور، أوامر، روابط</span></div>
+    <div><span class="n">★</span><b>بيانات التجربة</b><span class="s">في هذه الصفحة</span></div>
+  </div>
+
+  <h2>المشروع في سطور</h2>
+  <p><b>YEMTRIP</b> تطبيق سياحي يمني (ويب وأندرويد) يساعد المستخدم على اكتشاف المدن والمعالم والفنادق والفعاليات في اليمن، ثم يبني له <b>خطة رحلة يومًا بيوم</b> بواسطة فريق من <b>خمسة وكلاء ذكاء اصطناعي</b> اسمه <b>YEMAI</b>. يختار الوكلاء الأماكن، ويشرحونها، ويرتّبونها جغرافيًا، ويفحصون الطقس الحقيقي، ثم يراجعون الخطة ويعدّلونها قبل عرضها. ويعرض التطبيق للمستخدم <b>كيف اشتغل الوكلاء</b> خطوة بخطوة.</p>
+
+  <div class="stats g5 grid" style="margin:12px 0">
+    <div class="stat"><div class="v">5</div><div class="l">وكلاء متعاونون</div></div>
+    <div class="stat"><div class="v">2</div><div class="l">جولتا مراجعة كحد أقصى</div></div>
+    <div class="stat"><div class="v">389</div><div class="l">اختبار Flutter ناجح</div></div>
+    <div class="stat"><div class="v">23</div><div class="l">اختبارًا لكود الوكلاء</div></div>
+    <div class="stat"><div class="v">3</div><div class="l">مراجعات: أمان، أداء، صيانة</div></div>
+  </div>
+
+  <h2>روابط وبيانات التجربة</h2>
+  <table>
+    <tr><th style="width:32%">البند</th><th>القيمة</th></tr>
+    <tr><td>رابط المنصة المنشورة</td><td class="en"><b>https://yemtrip.vercel.app</b></td></tr>
+    <tr><td>الشيفرة المصدرية (GitHub)</td><td class="en">https://github.com/MouathAlAmoudi/yemtrip</td></tr>
+    <tr><td>ملفات المشروع</td><td>مجلد «الكود» المرفق مع هذا التقرير في مجلد التسليم</td></tr>
+    <tr><td>حساب التجربة (البريد)</td><td class="en">{{DEMO_EMAIL}}</td></tr>
+    <tr><td>حساب التجربة (كلمة المرور)</td><td class="en">{{DEMO_PASSWORD}}</td></tr>
+  </table>
+  <div class="callout small">
+    <b>طريقة التجربة السريعة (3 دقائق):</b> افتح الرابط ← «تسجيل الدخول» بحساب التجربة ← من الرئيسية اختر «خطط رحلتي» واكتب مثلًا: <i>رحلة 3 أيام في حضرموت، أحب الأماكن التاريخية والطبيعية</i> ← انتظر النتيجة (عادةً أقل من 30 ثانية) ← افتح «كيف اشتغل الوكلاء» أسفل الخطة لترى تعاون الوكلاء وجولات المراجعة. ويمكن أيضًا التصفح دون حساب عبر «الدخول كزائر».
+  </div>
+  <p class="tiny muted">حساب التجربة لا يحتوي على بيانات شخصية، وأُنشئ للتقييم فقط. حدّ الاستخدام: 20 طلبًا للوكلاء في الساعة لكل حساب، لحماية حصة Gemini المجانية.</p>
+</section>
+
+<!-- ============ 1. INTRO ============ -->
+<section class="pb">
+  <div class="sec"><div class="num">1</div><h1>مقدمة المشروع</h1></div>
+  <p class="sec-sub">وصف المشكلة وأهميتها، والفئة المستهدفة، وأهداف المنصة، وكيف وصلنا إلى الفكرة الحالية.</p>
+  <div class="rule"></div>
+
+  <h2>وصف المشكلة</h2>
+  <p>يملك اليمن تنوعًا سياحيًا نادرًا: مدن طينية تاريخية مثل شبام، وسواحل المكلا وعدن، وطبيعة سقطرى الفريدة، وجبال تعز وصنعاء. ومع ذلك، يجد من يخطط لزيارة هذه الأماكن أن <b>المعلومات مبعثرة</b> بين مقاطع «تيك توك» وخرائط «قوقل» والاتصال المباشر بالناس، وكثير منها ناقص أو قديم. ولا توجد منصة يمنية واحدة تجمع المعالم والفنادق والفعاليات، وتساعد على <b>ترتيب أيام الرحلة</b> بطريقة منطقية تراعي المسافات والطقس.</p>
+
+  <div class="vs keep" style="margin:10px 0 6px">
+    <div class="card amber">
+      <h3 style="color:#8A5A00">بدون YEMTRIP</h3>
+      <ul class="check cross small" style="margin:0">
+        <li>البحث في أكثر من تطبيق ومصدر غير موثوق.</li>
+        <li>لا يعرف الزائر أي الأماكن قريبة من بعضها.</li>
+        <li>خطة عشوائية قد تضع رحلة جبلية في يوم ممطر.</li>
+        <li>لا نصائح تجهيز مناسبة للمكان والطقس.</li>
+      </ul>
+    </div>
+    <div class="mid">⟵</div>
+    <div class="card mint">
+      <h3 class="teal">مع YEMTRIP</h3>
+      <ul class="check small" style="margin:0">
+        <li>مصدر واحد للمعالم والفنادق والفعاليات بالصور والخرائط.</li>
+        <li>خطة يومية مرتبة جغرافيًا (صباح، ظهر، مساء).</li>
+        <li>مراجعة الخطة على توقعات الطقس الحقيقية.</li>
+        <li>قائمة تجهيز ونصائح سلامة لكل رحلة.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>أهمية المشكلة</h2>
+  <div class="grid g3">
+    <div class="card"><h3>للزائر</h3><p class="small" style="margin:0">توفير الوقت والجهد، وتقليل القرارات المبنية على معلومات ناقصة، ورحلة أكثر أمانًا وراحة.</p></div>
+    <div class="card"><h3>للسياحة المحلية</h3><p class="small" style="margin:0">إبراز معالم يمنية أقل شهرة، وتقديمها بمحتوى عربي منظم يمكن الوصول إليه من أي جهاز.</p></div>
+    <div class="card"><h3>تقنيًا</h3><p class="small" style="margin:0">التخطيط مهمة مركّبة (اختيار، شرح، ترتيب، طقس، مراجعة) تناسبها <b>وكلاء متخصصون</b> أكثر من «شات بوت» واحد.</p></div>
+  </div>
+
+  <h2>الفئة المستهدفة</h2>
+  <div class="grid g4">
+    <div class="card mint"><h3>السياح داخل اليمن</h3><p class="small" style="margin:0">من يخطط لعطلة قصيرة أو رحلة عائلية بين المحافظات.</p></div>
+    <div class="card mint"><h3>الزوار من الخارج</h3><p class="small" style="margin:0">المغتربون اليمنيون والزوار الذين يحتاجون مصدرًا موثوقًا.</p></div>
+    <div class="card mint"><h3>الطلاب والشباب</h3><p class="small" style="margin:0">رحلات جماعية بتخطيط سريع ودون تعقيد.</p></div>
+    <div class="card mint"><h3>محبو الاستكشاف</h3><p class="small" style="margin:0">من يبحث عن المعالم التاريخية والطبيعية وتفاصيلها.</p></div>
+  </div>
+
+  <h2>أهداف المنصة</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><div class="b"><b>تجميع المحتوى السياحي اليمني</b> في مكان واحد: المدن، والمعالم، والفنادق، والفعاليات، بالصور والإحداثيات الحقيقية.</div></div>
+    <div class="step"><div class="n">2</div><div class="b"><b>تخطيط رحلة ذكي</b> يومًا بيوم عبر وكلاء يتعاونون ويراجع بعضهم عمل بعض.</div></div>
+    <div class="step"><div class="n">3</div><div class="b"><b>الشفافية:</b> عرض خطوات عمل الوكلاء للمستخدم حتى يثق بالنتيجة ويفهم سببها.</div></div>
+    <div class="step"><div class="n">4</div><div class="b"><b>تجربة استخدام عربية أولًا</b>، مع دعم الإنجليزية والوضع الداكن، وتعمل على الجوال والحاسوب.</div></div>
+    <div class="step"><div class="n">5</div><div class="b"><b>منصة منشورة وآمنة</b> برابط فعّال، دون الاعتماد على شركاء حجز أو بيانات أسعار غير متوفرة.</div></div>
+  </div>
+</section>
+
+<section class="pb">
+  <h2 style="margin-top:0">أسئلة البحث الستة (5W1H)</h2>
+  <p class="small muted">من دراسة الحالة التي أعدّها الفريق قبل التطوير، بعد تحديثها لتناسب فكرة التخطيط.</p>
+  <table>
+    <tr><th style="width:15%">السؤال</th><th>الإجابة</th></tr>
+    <tr><td><b>من؟</b></td><td>سياح داخل اليمن وخارجها يخططون لرحلات، ويحتاجون مصدرًا موثوقًا للمعلومات.</td></tr>
+    <tr><td><b>ماذا؟</b></td><td>صعوبة إيجاد معلومات موثوقة ومنظمة، وصعوبة ترتيب أيام الرحلة بشكل منطقي.</td></tr>
+    <tr><td><b>متى؟</b></td><td>أثناء التخطيط للرحلة قبل السفر بعدة أيام، وأثناء التنقل بين الأماكن.</td></tr>
+    <tr><td><b>أين؟</b></td><td>في المنصات المتفرقة التي يعتمد عليها الناس حاليًا (تيك توك، قوقل ماب، الاتصال المباشر).</td></tr>
+    <tr><td><b>لماذا؟</b></td><td>غياب منصة يمنية موحدة، وعدم وجود أداة تربط المعلومات بالطقس والمسافات.</td></tr>
+    <tr><td><b>كيف؟</b></td><td>منصة موحدة بالصور والخرائط، ووكلاء ذكاء اصطناعي يبنون خطة رحلة ويراجعونها.</td></tr>
+  </table>
+
+  <h2>البحث عن المستخدمين: المقابلات</h2>
+  <p>أجرى الفريق <b>5 مقابلات</b> مع سياح داخل اليمن وخارجه لفهم طريقة تخطيطهم للرحلات وما يزعجهم. أبرز ما قيل:</p>
+  <div class="grid g3">
+    <div class="quote"><div class="q">”</div><p class="small" style="margin:0">لما أبي أحجز فندق، أكون مضطر أتصل على أكثر من فندق لأن المعلومات غالبًا ناقصة.</p><div class="w">مصعب · مهندس حاسوب</div></div>
+    <div class="quote"><div class="q">”</div><p class="small" style="margin:0">غالبًا أحجز الفندق بالاتصال المباشر لأنه ما في خدمة إلكترونية في أغلب الأماكن.</p><div class="w">حمد · معلم</div></div>
+    <div class="quote"><div class="q">”</div><p class="small" style="margin:0">نقص المعلومات الموثوقة قبل الزيارة يقلل ثقة المستخدم ويؤخر قراره.</p><div class="w">فاطمة · طالبة جامعية</div></div>
+    <div class="quote"><div class="q">”</div><p class="small" style="margin:0">غياب التقييمات يجعل المستخدم مترددًا، وأعتمد كثيرًا على تجارب الزوار السابقين.</p><div class="w">مؤمن · صاحب متاجر</div></div>
+    <div class="quote"><div class="q">”</div><p class="small" style="margin:0">لو في منصة سياحية متكاملة، بتكون الميزة هي الخرائط وتعليمات الوصول للمكان.</p><div class="w">خالدة · معلمة</div></div>
+    <div class="card dark"><h3 style="color:#BFF0EF">ماذا استنتجنا؟</h3><ul class="small" style="margin:0"><li>المعلومة الموثوقة أهم من الحجز.</li><li>الخرائط والوصول ميزة أساسية.</li><li>التقييمات تبني الثقة.</li></ul></div>
+  </div>
+
+  <div class="keep" style="break-before:page">
+  <h2 style="margin-top:0">شخصية المستخدم (Persona)</h2>
+  <div class="fig"><img src="img/cs/p-09.jpg" style="width:100%;max-height:none"><div class="cap">شخصية «منى باوزير» من دراسة الحالة: موظفة تسويق من المكلا، تخطط لرحلاتها مسبقًا وتعاني من تشتت المعلومات.</div></div>
+  <div class="grid g3" style="margin-top:10px">
+    <div class="card mint"><h3>ما تحتاجه منى</h3><p class="small" style="margin:0">مصدر واحد موثوق للأماكن، بالصور والخرائط والتقييمات الحقيقية.</p></div>
+    <div class="card mint"><h3>كيف يخدمها YEMTRIP</h3><p class="small" style="margin:0">تختار المدينة والاهتمامات، فيبني الوكلاء خطة يومية مراجَعة على الطقس.</p></div>
+    <div class="card mint"><h3>ما تغيّر عن الدراسة</h3><p class="small" style="margin:0">هدف «الحجز والدفع» استُبدل بالتخطيط الذكي، وبقيت باقي الأهداف كما هي.</p></div>
+  </div>
+  </div>
+</section>
+
+<section class="pb">
+  <h2 style="margin-top:0">تحليل المنافسين</h2>
+  <p>درسنا 8 تطبيقات سياحية لنعرف الفجوات. الجدول التالي مبني على دراسة الحالة، مع إضافة عمود يوضح <b>ما يقدمه YEMTRIP الآن</b> بعد التطوير.</p>
+  <table class="small">
+    <tr><th>الميزة</th><th class="c">Booking</th><th class="c">Tripadvisor</th><th class="c">TikTok</th><th class="c">Google Maps</th><th class="c">Visit Dubai</th><th class="c">Visit Qatar</th><th class="c">Experience Egypt</th><th class="c">Visit Saudi</th><th class="c" style="background:#00A8A8">YEMTRIP</th></tr>
+    <tr><td>عرض الأماكن السياحية</td><td class="c mid">◐</td><td class="c ok">●</td><td class="c mid">◐</td><td class="c ok">●</td><td class="c ok">●</td><td class="c ok">●</td><td class="c ok">●</td><td class="c ok">●</td><td class="c ok">●</td></tr>
+    <tr><td>عرض الفعاليات والأنشطة</td><td class="c ok">●</td><td class="c ok">●</td><td class="c mid">◐</td><td class="c mid">◐</td><td class="c ok">●</td><td class="c ok">●</td><td class="c mid">◐</td><td class="c ok">●</td><td class="c ok">●</td></tr>
+    <tr><td>الخرائط والتنقل إلى الوجهات</td><td class="c ok">●</td><td class="c ok">●</td><td class="c no">○</td><td class="c ok">●</td><td class="c ok">●</td><td class="c ok">●</td><td class="c no">○</td><td class="c ok">●</td><td class="c ok">●</td></tr>
+    <tr><td>معلومات أساسية عن الوجهة</td><td class="c ok">●</td><td class="c ok">●</td><td class="c no">○</td><td class="c ok">●</td><td class="c ok">●</td><td class="c ok">●</td><td class="c mid">◐</td><td class="c ok">●</td><td class="c ok">●</td></tr>
+    <tr><td>إنشاء خطة رحلة تلقائية بالذكاء الاصطناعي</td><td class="c mid">◐</td><td class="c ok">●</td><td class="c no">○</td><td class="c mid">◐</td><td class="c mid">◐</td><td class="c ok">●</td><td class="c no">○</td><td class="c mid">◐</td><td class="c ok">●</td></tr>
+    <tr><td>مراجعة الخطة على الطقس الحقيقي</td><td class="c no">○</td><td class="c no">○</td><td class="c no">○</td><td class="c no">○</td><td class="c no">○</td><td class="c no">○</td><td class="c no">○</td><td class="c no">○</td><td class="c ok">●</td></tr>
+    <tr><td>عرض خطوات عمل الذكاء الاصطناعي</td><td class="c no">○</td><td class="c no">○</td><td class="c no">○</td><td class="c no">○</td><td class="c no">○</td><td class="c no">○</td><td class="c no">○</td><td class="c no">○</td><td class="c ok">●</td></tr>
+    <tr><td>محتوى يمني محلي</td><td class="c no">○</td><td class="c mid">◐</td><td class="c mid">◐</td><td class="c mid">◐</td><td class="c no">○</td><td class="c no">○</td><td class="c no">○</td><td class="c no">○</td><td class="c ok">●</td></tr>
+  </table>
+  <p class="tiny muted">● متوفر &nbsp; ◐ جزئي &nbsp; ○ غير متوفر. أعمدة المنافسين من دراسة الحالة، والصفّان الخاصان بالطقس وخطوات الذكاء الاصطناعي من مراجعة الفريق.</p>
+  <div class="callout"><b>الفجوة التي يملؤها YEMTRIP:</b> لا يوجد تطبيق يجمع المحتوى اليمني مع خطة رحلة ذكية تُراجَع على الطقس والمسافات، ويشرح للمستخدم كيف وصلت إليها.</div>
+
+  <h2>رحلة الفكرة: من تطبيق حجز إلى منصة تخطيط ذكية</h2>
+  <p>بدأ المشروع كتصميم UX/UI في Figma لتطبيق <b>حجوزات</b> سياحية (فنادق، مرشدين، فعاليات، دفع إلكتروني). وعند تحويله إلى منتج حقيقي ضمن هذا المقرر، راجعنا الفكرة بصدق ووجدنا أن الحجز يحتاج ما لا نملكه:</p>
+  <div class="grid g2">
+    <div class="card amber">
+      <h3 style="color:#8A5A00">لماذا تركنا الحجز والدفع؟</h3>
+      <ul class="small" style="margin:0">
+        <li><b>شركاء حقيقيون:</b> الحجز الفعلي يتطلب اتفاقيات مع الفنادق وشركات النقل.</li>
+        <li><b>الأسعار:</b> لا تتوفر بيانات أسعار دقيقة ومحدّثة.</li>
+        <li><b>الموثوقية:</b> عرض أسعار أو حجوزات غير حقيقية يضلل المستخدم.</li>
+        <li><b>النشر:</b> يصبح المشروع معتمدًا على جهات لا نملك معها اتفاقيات.</li>
+      </ul>
+    </div>
+    <div class="card mint">
+      <h3 class="teal">ما الذي اعتمدناه بدلًا منه؟</h3>
+      <ul class="small" style="margin:0">
+        <li><b>الاكتشاف والتخطيط فقط:</b> دون حجز أو دفع أو أسعار.</li>
+        <li><b>نظام 5 وكلاء</b> يحقق شرط Multi‑Agent فعليًا.</li>
+        <li>زر «السعر» في الفلاتر يظهر <b>«قريبًا»</b> بدل أرقام وهمية.</li>
+        <li>بقي التصميم الأصلي أساسًا للواجهات، مع تعديلها للفكرة الجديدة.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. REQUIREMENTS ============ -->
+<section class="pb">
+  <div class="sec"><div class="num">2</div><h1>تحليل المتطلبات</h1></div>
+  <p class="sec-sub">المتطلبات مشتقة من المقابلات وشخصية المستخدم وتحليل المنافسين، ثم من قرار التحول إلى التخطيط.</p>
+  <div class="rule"></div>
+
+  <h2>المتطلبات الوظيفية</h2>
+  <table>
+    <tr><th style="width:8%">الرمز</th><th style="width:30%">المتطلب</th><th>الوصف</th><th style="width:12%" class="c">الحالة</th></tr>
+    <tr><td class="en">FR1</td><td>إنشاء حساب وتفعيله</td><td>التسجيل بالبريد وكلمة مرور قوية، ورسالة تفعيل بهوية YEMTRIP.</td><td class="c"><span class="tag done">منفّذ</span></td></tr>
+    <tr><td class="en">FR2</td><td>تسجيل الدخول ووضع الزائر</td><td>دخول وخروج، وتصفح كزائر، مع طلب حساب عند تخطيط رحلة.</td><td class="c"><span class="tag done">منفّذ</span></td></tr>
+    <tr><td class="en">FR3</td><td>تصفح المحتوى السياحي</td><td>المدن، والمعالم، والفنادق، والفعاليات، بالصور عالية الدقة.</td><td class="c"><span class="tag done">منفّذ</span></td></tr>
+    <tr><td class="en">FR4</td><td>البحث والتصفية</td><td>تصفية بالمدينة (كل المدن) والفئة والتقييم بشريط سحب، مع حالة «لا توجد نتائج».</td><td class="c"><span class="tag done">منفّذ</span></td></tr>
+    <tr><td class="en">FR5</td><td>تفاصيل المكان</td><td>نبذة، ومعرض صور، وخريطة بالموقع الحقيقي، ورابط الاتجاهات في Google Maps.</td><td class="c"><span class="tag done">منفّذ</span></td></tr>
+    <tr><td class="en">FR6</td><td>التقييمات والتعليقات</td><td>تقييم بالنجوم وتعليق من المستخدمين المسجلين فقط.</td><td class="c"><span class="tag done">منفّذ</span></td></tr>
+    <tr><td class="en">FR7</td><td>المفضلة</td><td>حفظ الأماكن وإزالتها، مع رسالة تأكيد.</td><td class="c"><span class="tag done">منفّذ</span></td></tr>
+    <tr><td class="en">FR8</td><td>محادثة YEMAI</td><td>أسئلة سياحية حرة، مع ذاكرة آخر 10 رسائل.</td><td class="c"><span class="tag done">منفّذ</span></td></tr>
+    <tr><td class="en">FR9</td><td>خطط رحلتي</td><td>المدينة، وعدد الأيام، والاهتمامات، والتاريخ، ثم خطة يومية من الوكلاء.</td><td class="c"><span class="tag done">منفّذ</span></td></tr>
+    <tr><td class="en">FR10</td><td>كيف اشتغل الوكلاء</td><td>خط زمني لكل وكيل وما فعله وجولات المراجعة.</td><td class="c"><span class="tag done">منفّذ</span></td></tr>
+    <tr><td class="en">FR11</td><td>رحلاتي</td><td>حفظ الخطط وعرض آخر خطة في الرئيسية.</td><td class="c"><span class="tag done">منفّذ</span></td></tr>
+    <tr><td class="en">FR12</td><td>الملف الشخصي</td><td>صورة شخصية وغلاف من المعرض، وعارض صور بأسلوب واتساب.</td><td class="c"><span class="tag done">منفّذ</span></td></tr>
+    <tr><td class="en">FR13</td><td>الخريطة التفاعلية</td><td>الأماكن على خريطة OpenStreetMap، مع موقع المستخدم بالـGPS.</td><td class="c"><span class="tag done">منفّذ</span></td></tr>
+    <tr><td class="en">FR14</td><td>اللغة والمظهر</td><td>العربية والإنجليزية، والوضع الفاتح والداكن.</td><td class="c"><span class="tag done">منفّذ</span></td></tr>
+  </table>
+</section>
+
+<section class="pb">
+  <h2 style="margin-top:0">المتطلبات غير الوظيفية</h2>
+  <div class="grid g2">
+    <div class="card"><h3>🔒 الأمان والخصوصية</h3><p class="small" style="margin:0">مفتاح Gemini على الخادم فقط، وسياسات RLS على كل جدول، وحدود لطول المدخلات وعددها، ورؤوس CSP على الموقع، وكلمة مرور 8 أحرف على الأقل بحروف وأرقام.</p></div>
+    <div class="card"><h3>⚡ الأداء</h3><p class="small" style="margin:0">ظهور شاشة البداية خلال 2–3 ثوانٍ، وتحميل الصور بحجم مناسب، وتخزين مؤقت لتفاصيل الأماكن، وحدّ زمني داخلي للوكلاء 120 ثانية.</p></div>
+    <div class="card"><h3>👆 سهولة الاستخدام</h3><p class="small" style="margin:0">واجهة عربية من اليمين لليسار، ورسائل أخطاء عربية واضحة مع زر «إعادة المحاولة»، وحالات فارغة مفهومة.</p></div>
+    <div class="card"><h3>📱 التجاوب مع الأجهزة</h3><p class="small" style="margin:0">كود واحد بـ Flutter يعمل على متصفح الجوال والحاسوب وأندرويد، وتتكيف الواجهة مع عرض الشاشة.</p></div>
+    <div class="card"><h3>🛟 الموثوقية</h3><p class="small" style="margin:0">عند فشل Gemini أو تجاوز الحصة تظهر رسالة واضحة، ويوجد بديل عند فشل خطوة الصياغة النهائية، ويُرفض الطلب بأمان عند تعذّر فحص حدّ الاستخدام.</p></div>
+    <div class="card"><h3>🧩 قابلية الصيانة</h3><p class="small" style="margin:0">اختبارات آلية (389 + 23)، وفحص تلقائي CI على GitHub، وتوثيق للوكلاء وقواعد ثابتة للمشروع في <span class="en">CLAUDE.md</span>.</p></div>
+    <div class="card"><h3>🌐 التوفر</h3><p class="small" style="margin:0">رابط عام فعّال على Vercel، وخدمات مجانية مستقرة (Supabase، وOpen‑Meteo، وOpenStreetMap).</p></div>
+    <div class="card"><h3>🎯 دقة المحتوى</h3><p class="small" style="margin:0">تفضيل الأماكن الموجودة في قاعدة البيانات وربطها بصفحاتها، ولغة عربية فصحى مبسطة في كل ردود الوكلاء.</p></div>
+  </div>
+
+  <h2>الوظائف الرئيسية للمنصة</h2>
+  <div class="grid g3">
+    <div class="card mint"><h3>🧭 اكتشف</h3><p class="small" style="margin:0">الرئيسية حسب المدينة، والمعالم، والفنادق، والفعاليات، والخريطة.</p></div>
+    <div class="card mint"><h3>🗓️ خطّط</h3><p class="small" style="margin:0">«خطط رحلتي» بالوكلاء الخمسة، وحفظ الخطة في «رحلاتي».</p></div>
+    <div class="card mint"><h3>💬 اسأل</h3><p class="small" style="margin:0">محادثة YEMAI، وزر «اسأل يمن AI» داخل صفحة أي مكان.</p></div>
+  </div>
+
+  <h2>خريطة التطبيق الحالية</h2>
+  <svg viewBox="0 0 760 300" width="100%" style="margin-top:4px">
+    <defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#00A8A8"/><stop offset="1" stop-color="#007F80"/></linearGradient></defs>
+    <rect x="300" y="6" width="160" height="36" rx="12" fill="url(#hg)"/><text x="380" y="30" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">YEMTRIP</text>
+    <path d="M380 42 V60 M70 60 H690 M70 60 V76 M225 60 V76 M380 60 V76 M535 60 V76 M690 60 V76" stroke="#00A8A8" stroke-width="2" fill="none"/>
+    <g font-size="12.5" font-weight="700" text-anchor="middle" fill="#0B3B3C">
+      <rect x="10" y="76" width="120" height="32" rx="10" fill="#E6F4F4" stroke="#00A8A8"/><text x="70" y="97">حسابي</text>
+      <rect x="165" y="76" width="120" height="32" rx="10" fill="#E6F4F4" stroke="#00A8A8"/><text x="225" y="97">YEMAI</text>
+      <rect x="320" y="76" width="120" height="32" rx="10" fill="#E6F4F4" stroke="#00A8A8"/><text x="380" y="97">الفعاليات والفنادق</text>
+      <rect x="475" y="76" width="120" height="32" rx="10" fill="#E6F4F4" stroke="#00A8A8"/><text x="535" y="97">المعالم</text>
+      <rect x="630" y="76" width="120" height="32" rx="10" fill="#E6F4F4" stroke="#00A8A8"/><text x="690" y="97">الرئيسية</text>
+    </g>
+    <g font-size="10.5" text-anchor="middle" fill="#1E2A2B">
+      <g transform="translate(70,0)"><rect x="-55" y="122" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="138">الملف والصور</text><rect x="-55" y="152" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="168">رحلاتي</text><rect x="-55" y="182" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="198">المفضلة</text><rect x="-55" y="212" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="228">اللغة والمظهر</text><rect x="-55" y="242" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="258">تسجيل الخروج</text></g>
+      <g transform="translate(225,0)"><rect x="-55" y="122" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="138">المحادثة</text><rect x="-55" y="152" width="110" height="24" rx="8" fill="#fff" stroke="#00A8A8"/><text y="168">خطط رحلتي</text><rect x="-55" y="182" width="110" height="24" rx="8" fill="#fff" stroke="#00A8A8"/><text y="198">نتيجة الخطة</text><rect x="-55" y="212" width="110" height="24" rx="8" fill="#fff" stroke="#00A8A8"/><text y="228">كيف اشتغل الوكلاء</text></g>
+      <g transform="translate(380,0)"><rect x="-55" y="122" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="138">القائمة</text><rect x="-55" y="152" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="168">الفلاتر</text><rect x="-55" y="182" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="198">التفاصيل</text></g>
+      <g transform="translate(535,0)"><rect x="-55" y="122" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="138">القائمة والفلاتر</text><rect x="-55" y="152" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="168">تفاصيل المكان</text><rect x="-55" y="182" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="198">الخريطة والاتجاهات</text><rect x="-55" y="212" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="228">التقييمات</text></g>
+      <g transform="translate(690,0)"><rect x="-55" y="122" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="138">اختيار المدينة</text><rect x="-55" y="152" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="168">آخر خطة رحلة</text><rect x="-55" y="182" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="198">معالم مميزة</text><rect x="-55" y="212" width="110" height="24" rx="8" fill="#fff" stroke="#D5E6E6"/><text y="228">الخريطة</text></g>
+    </g>
+    <text x="380" y="292" font-size="10" fill="#5E6B6C" text-anchor="middle">قبل الدخول: شاشات الترحيب ← إنشاء حساب / تسجيل الدخول / الدخول كزائر</text>
+  </svg>
+</section>
+
+<section class="pb">
+  <h2 style="margin-top:0">تدفق المستخدم الحالي: تخطيط رحلة</h2>
+  <p class="small muted">يحل هذا التدفق محل تدفقات الحجز والدفع في دراسة الحالة الأصلية (انظر الملاحق).</p>
+  <svg viewBox="0 -12 760 412" width="100%">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#007F80"/></marker></defs>
+    <g stroke="#007F80" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+      <path d="M690 60 H640"/><path d="M560 60 H520"/><path d="M440 60 H395"/>
+      <path d="M335 90 V128"/><path d="M335 30 V14 H120 V40"/>
+      <path d="M275 160 H230"/><path d="M150 160 H112"/>
+      <path d="M70 190 V260 H118"/><path d="M200 260 H240"/><path d="M320 260 H360"/><path d="M440 260 H480"/>
+      <path d="M560 260 H600"/><path d="M640 290 V340 H560"/><path d="M640 230 V200 H400 V230" stroke-dasharray="5 4"/>
+      <path d="M480 340 H440"/>
+    </g>
+    <g font-size="11" text-anchor="middle" font-weight="600">
+      <circle cx="725" cy="60" r="32" fill="#00A8A8"/><text x="725" y="64" fill="#fff">فتح التطبيق</text>
+      <rect x="560" y="44" width="80" height="32" rx="9" fill="#fff" stroke="#00A8A8"/><text x="600" y="64">الترحيب</text>
+      <rect x="440" y="44" width="80" height="32" rx="9" fill="#fff" stroke="#00A8A8"/><text x="480" y="64">الرئيسية</text>
+      <path d="M335 30 L395 60 L335 90 L275 60Z" fill="#FFF4E0" stroke="#F2A93B"/><text x="335" y="58">لديه</text><text x="335" y="71">حساب؟</text>
+      <text x="230" y="4" fill="#007F80" font-size="10" text-anchor="middle">نعم</text><text x="312" y="110" fill="#8A5A00" font-size="10" text-anchor="middle">لا (زائر)</text>
+      <rect x="275" y="128" width="120" height="32" rx="9" fill="#fff" stroke="#00A8A8" transform="translate(0,16)"/><text x="335" y="164">طلب إنشاء حساب</text>
+      <rect x="150" y="144" width="80" height="32" rx="9" fill="#fff" stroke="#00A8A8"/><text x="190" y="164">تفعيل البريد</text>
+      <rect x="40" y="40" width="160" height="32" rx="9" fill="#E6F4F4" stroke="#00A8A8"/><text x="120" y="60">خطط رحلتي</text>
+      <rect x="30" y="144" width="80" height="46" rx="9" fill="#fff" stroke="#00A8A8"/><text x="70" y="163">دخول</text><text x="70" y="179">بالحساب</text>
+      <rect x="120" y="244" width="80" height="32" rx="9" fill="#fff" stroke="#00A8A8"/><text x="160" y="264">إدخال الطلب</text>
+      <rect x="240" y="244" width="80" height="32" rx="9" fill="#0B3B3C"/><text x="280" y="264" fill="#fff">الوكلاء</text>
+      <rect x="360" y="244" width="80" height="32" rx="9" fill="#0B3B3C"/><text x="400" y="264" fill="#fff">مسودة الخطة</text>
+      <rect x="480" y="244" width="80" height="32" rx="9" fill="#0B3B3C"/><text x="520" y="264" fill="#fff">مراجعة الطقس</text>
+      <path d="M640 230 L680 260 L640 290 L600 260Z" fill="#FFF4E0" stroke="#F2A93B"/><text x="640" y="257">مشكلة؟</text><text x="640" y="271" font-size="9.5">(≤ 2 مرات)</text>
+      <text x="520" y="190" fill="#8A5A00" font-size="10" text-anchor="middle">نعم: يُعاد للمخطط مع ملاحظات</text><text x="655" y="320" fill="#007F80" font-size="10">لا</text>
+      <rect x="480" y="324" width="80" height="32" rx="9" fill="#fff" stroke="#00A8A8"/><text x="520" y="344">الخطة النهائية</text>
+      <rect x="320" y="324" width="120" height="32" rx="9" fill="#E6F4F4" stroke="#00A8A8"/><text x="380" y="344">كيف اشتغل الوكلاء</text>
+      <circle cx="245" cy="340" r="26" fill="#11A36A"/><text x="245" y="344" fill="#fff">حفظ</text>
+    </g>
+    <path d="M320 340 H275" stroke="#007F80" stroke-width="1.6" marker-end="url(#ar)"/>
+    <text x="380" y="388" font-size="10.5" fill="#5E6B6C" text-anchor="middle">الزائر يستطيع التصفح، لكن تخطيط الرحلة وحفظها يتطلبان حسابًا مفعّلًا.</text>
+  </svg>
+
+  <h2>حالات الاستخدام حسب نوع المستخدم</h2>
+  <table class="small">
+    <tr><th style="width:20%">الفاعل</th><th>ما يستطيع فعله</th></tr>
+    <tr><td><b>الزائر</b></td><td>الترحيب، وتصفح المدن والمعالم والفنادق والفعاليات، والفلاتر، وتفاصيل المكان والخريطة، وتغيير اللغة والمظهر.</td></tr>
+    <tr><td><b>المستخدم المسجل</b></td><td>كل ما سبق، إضافة إلى: التقييم والتعليق، والمفضلة، ومحادثة YEMAI، و«خطط رحلتي»، و«رحلاتي»، والصورة الشخصية والغلاف.</td></tr>
+    <tr><td><b>نظام الوكلاء</b></td><td>فهم الطلب، واختيار الأماكن، وجلب التفاصيل، وبناء الخطة، ومراجعتها على الطقس، وحفظها مع السجل.</td></tr>
+    <tr><td><b>الخدمات الخارجية</b></td><td>Gemini (النموذج اللغوي)، وOpen‑Meteo (الطقس)، وOpenStreetMap (الخرائط)، وBrevo (بريد التفعيل).</td></tr>
+  </table>
+  <div class="callout small"><b>معيار القبول لخطة الرحلة:</b> كل يوم فيه صباح وظهر ومساء بأنشطة محددة، والأماكن المتقاربة في اليوم نفسه، ولا يُحذف مكان دون سبب مكتوب، والخطة مراجَعة على توقعات الطقس، وتُعرض خطوات الوكلاء للمستخدم.</div>
+</section>
+
+<!-- ============ 3. SYSTEM DESIGN ============ -->
+<section class="pb">
+  <div class="sec"><div class="num">3</div><h1>تصميم النظام</h1></div>
+  <p class="sec-sub">الوكلاء المستخدمون، ومهمة كل وكيل، وآلية تعاونهم، وبنية النظام وتدفق العمل.</p>
+  <div class="rule"></div>
+
+  <h2>البنية العامة للنظام</h2>
+  <svg viewBox="0 0 760 420" width="100%">
+    <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#007F80"/></marker></defs>
+    <!-- client -->
+    <rect x="560" y="20" width="190" height="380" rx="18" fill="#F0F8F8" stroke="#BFE3E3"/>
+    <text x="655" y="46" font-size="13" font-weight="700" text-anchor="middle" fill="#0B3B3C">الواجهة (العميل)</text>
+    <rect x="580" y="62" width="150" height="70" rx="12" fill="#fff" stroke="#00A8A8"/><text x="655" y="90" font-size="12" font-weight="700" text-anchor="middle">تطبيق Flutter</text><text x="655" y="110" font-size="10" text-anchor="middle" fill="#5E6B6C">ويب + أندرويد · كود واحد</text>
+    <rect x="580" y="146" width="150" height="56" rx="12" fill="#fff" stroke="#D5E6E6"/><text x="655" y="170" font-size="11" font-weight="600" text-anchor="middle">Vercel</text><text x="655" y="188" font-size="9.5" text-anchor="middle" fill="#5E6B6C">استضافة + CSP</text>
+    <rect x="580" y="216" width="150" height="56" rx="12" fill="#fff" stroke="#D5E6E6"/><text x="655" y="240" font-size="11" font-weight="600" text-anchor="middle">OpenStreetMap</text><text x="655" y="258" font-size="9.5" text-anchor="middle" fill="#5E6B6C">الخرائط + GPS</text>
+    <rect x="580" y="286" width="150" height="96" rx="12" fill="#fff" stroke="#D5E6E6"/><text x="655" y="310" font-size="11" font-weight="600" text-anchor="middle">GitHub</text><text x="655" y="328" font-size="9.5" text-anchor="middle" fill="#5E6B6C">الشيفرة + CI</text><text x="655" y="346" font-size="9.5" text-anchor="middle" fill="#5E6B6C">389 + 23 اختبار</text><text x="655" y="364" font-size="9.5" text-anchor="middle" fill="#5E6B6C">عند كل رفع</text>
+    <!-- supabase -->
+    <rect x="200" y="20" width="330" height="380" rx="18" fill="#fff" stroke="#00A8A8" stroke-width="1.5"/>
+    <text x="365" y="46" font-size="13" font-weight="700" text-anchor="middle" fill="#0B3B3C">الخادم: Supabase</text>
+    <rect x="218" y="62" width="140" height="62" rx="12" fill="#E6F4F4"/><text x="288" y="88" font-size="11" font-weight="700" text-anchor="middle">Auth</text><text x="288" y="106" font-size="9.5" text-anchor="middle" fill="#5E6B6C">تفعيل بالبريد (Brevo)</text>
+    <rect x="372" y="62" width="140" height="62" rx="12" fill="#E6F4F4"/><text x="442" y="88" font-size="11" font-weight="700" text-anchor="middle">Storage</text><text x="442" y="106" font-size="9.5" text-anchor="middle" fill="#5E6B6C">الصور الشخصية والغلاف</text>
+    <rect x="218" y="136" width="294" height="92" rx="12" fill="#E6F4F4"/><text x="365" y="160" font-size="11" font-weight="700" text-anchor="middle">قاعدة بيانات Postgres + RLS</text>
+    <text x="365" y="180" font-size="9.5" text-anchor="middle" fill="#1E2A2B">cities · landmarks · hotels · events · reviews</text>
+    <text x="365" y="197" font-size="9.5" text-anchor="middle" fill="#1E2A2B">profiles · favorites · trips · chat_messages</text>
+    <text x="365" y="214" font-size="9.5" text-anchor="middle" fill="#5E6B6C">place_details (تخزين مؤقت للتفاصيل)</text>
+    <rect x="218" y="240" width="294" height="146" rx="12" fill="#0B3B3C"/>
+    <text x="365" y="264" font-size="11.5" font-weight="700" text-anchor="middle" fill="#fff">Edge Function: agents (YEMAI)</text>
+    <g font-size="9.5" text-anchor="middle" fill="#0B3B3C" font-weight="600">
+      <rect x="232" y="276" width="86" height="26" rx="8" fill="#BFF0EF"/><text x="275" y="293">المنسّق</text>
+      <rect x="322" y="276" width="86" height="26" rx="8" fill="#BFF0EF"/><text x="365" y="293">المكتشف</text>
+      <rect x="412" y="276" width="86" height="26" rx="8" fill="#BFF0EF"/><text x="455" y="293">الخبير</text>
+      <rect x="276" y="308" width="86" height="26" rx="8" fill="#BFF0EF"/><text x="319" y="325">المخطط</text>
+      <rect x="368" y="308" width="86" height="26" rx="8" fill="#BFF0EF"/><text x="411" y="325">مجهّز الزيارة</text>
+    </g>
+    <text x="365" y="356" font-size="9" text-anchor="middle" fill="#BFF0EF">agent_trace · حدود المدخلات · حد 20 طلبًا/ساعة</text>
+    <text x="365" y="372" font-size="9" text-anchor="middle" fill="#BFF0EF">مهلة داخلية 120 ثانية</text>
+    <!-- external -->
+    <rect x="10" y="120" width="160" height="80" rx="14" fill="#FFF4E0" stroke="#F2A93B"/><text x="90" y="150" font-size="11.5" font-weight="700" text-anchor="middle">Google Gemini</text><text x="90" y="170" font-size="9.5" text-anchor="middle" class="en">gemini-3.5-flash-lite</text><text x="90" y="186" font-size="9" text-anchor="middle" fill="#5E6B6C">المفتاح سرّ على الخادم</text>
+    <rect x="10" y="240" width="160" height="70" rx="14" fill="#FFF4E0" stroke="#F2A93B"/><text x="90" y="270" font-size="11.5" font-weight="700" text-anchor="middle">Open‑Meteo</text><text x="90" y="290" font-size="9.5" text-anchor="middle" fill="#5E6B6C">توقعات الطقس الحقيقية</text>
+    <g stroke="#007F80" stroke-width="1.6" fill="none">
+      <path d="M580 97 H514" marker-end="url(#a2)" marker-start="url(#a2)"/>
+      <path d="M580 120 C548 180 548 300 514 310" marker-end="url(#a2)"/>
+      <path d="M218 300 C195 280 190 180 172 165" marker-end="url(#a2)" marker-start="url(#a2)"/>
+      <path d="M218 340 C200 330 190 290 172 280" marker-end="url(#a2)"/>
+    </g>
+    <text x="545" y="88" font-size="9" fill="#007F80" text-anchor="middle">REST</text>
+  </svg>
+  <p class="small">التطبيق لا يحمل أي مفتاح سري: يقرأ البيانات العامة بمفتاح <span class="en">anon</span> المحمي بسياسات RLS، ويرسل طلبات التخطيط والمحادثة إلى دالة <span class="en">agents</span> على الخادم مع رمز دخول المستخدم. والدالة وحدها تملك مفتاح Gemini وتتصل بخدمة الطقس، ثم تحفظ الخطة وسجل الوكلاء في جدول <span class="en">trips</span>.</p>
+  <h2>قواعد التصميم التي التزم بها النظام</h2>
+  <div class="grid g2">
+    <div class="card mint"><h3>لا مفاتيح في التطبيق</h3><p class="small" style="margin:0">مفتاح Gemini محفوظ كسرّ في Supabase، ومقيّد في Google بواجهة Gemini فقط.</p></div>
+    <div class="card mint"><h3>نص المستخدم بيانات لا أوامر</h3><p class="small" style="margin:0">قاعدة صريحة في أوامر الوكلاء ضد حقن الأوامر (Prompt Injection)، وحدود للطول والعدد.</p></div>
+    <div class="card mint"><h3>لغة موحدة</h3><p class="small" style="margin:0">قاعدة مشتركة لكل الوكلاء: عربية فصحى مبسطة حتى لو كتب المستخدم بالعامية، والإنجليزية إذا كتب بها.</p></div>
+    <div class="card mint"><h3>شفافية القرار</h3><p class="small" style="margin:0">كل خطة محفوظة مع سجل الوكلاء، فيمكن مراجعة سبب كل قرار لاحقًا.</p></div>
+  </div>
+
+</section>
+
+<section class="pb">
+  <h2 style="margin-top:0">الوكلاء الخمسة ومهمة كل وكيل</h2>
+  <div class="grid g2">
+    <div class="agent"><div class="hdr"><div class="ic" style="background:#0B3B3C">1</div><div><h3>المنسّق</h3><div class="en" style="display:block;text-align:right">Orchestrator Agent</div></div></div>
+      <p class="small" style="margin:6px 0 0">العقل المدبّر: يفهم رسالة المستخدم ويقرر المسار (سؤال عادي، أو سؤال عن مكان، أو خطة رحلة)، ويوزع المهام، ثم يجمع النتائج في رد واحد منظم.</p>
+      <dl class="kv"><dt>المدخل</dt><dd>رسالة المستخدم + آخر 10 رسائل</dd><dt>المخرج</dt><dd>المسار + الرد النهائي</dd><dt>ميزة</dt><dd>مسار سريع للتحية دون تشغيل باقي الوكلاء</dd></dl></div>
+    <div class="agent"><div class="hdr"><div class="ic" style="background:#00A8A8">2</div><div><h3>مكتشف الوجهات</h3><div class="en" style="display:block;text-align:right">Destination Discovery Agent</div></div></div>
+      <p class="small" style="margin:6px 0 0">يقترح الأماكن المناسبة لاهتمامات المستخدم ومدينته، ويشرح سبب اختيار كل مكان، ويفضّل الأماكن الموجودة في قاعدة البيانات.</p>
+      <dl class="kv"><dt>المدخل</dt><dd>المدينة، الاهتمامات، المدة</dd><dt>المخرج</dt><dd>قائمة أماكن مع معرّفاتها وسبب الاختيار</dd><dt>ميزة</dt><dd>الأماكن مربوطة بصفحاتها في التطبيق</dd></dl></div>
+    <div class="agent"><div class="hdr"><div class="ic" style="background:#564140">3</div><div><h3>خبير الوجهات</h3><div class="en" style="display:block;text-align:right">Destination Expert Agent</div></div></div>
+      <p class="small" style="margin:6px 0 0">يقدم تفاصيل كل مكان: التاريخ، والطبيعة، والأنشطة، وأفضل وقت للزيارة.</p>
+      <dl class="kv"><dt>المدخل</dt><dd>الأماكن المختارة</dd><dt>المخرج</dt><dd>بطاقة تفاصيل لكل مكان</dd><dt>ميزة</dt><dd>تخزين مؤقت + طلبات متوازية: أقل من ثانية بدل 2.3 ثانية تقريبًا</dd></dl></div>
+    <div class="agent"><div class="hdr"><div class="ic" style="background:#F2A93B">4</div><div><h3>مخطط الرحلات</h3><div class="en" style="display:block;text-align:right">Trip Planner Agent</div></div></div>
+      <p class="small" style="margin:6px 0 0">يبني جدولًا يوميًا (صباح، ظهر، مساء)، ويجمع الأماكن المتقاربة في يوم واحد حسب المسافة الجغرافية، ويحدد مدينة المبيت لكل يوم.</p>
+      <dl class="kv"><dt>المدخل</dt><dd>الأماكن + التفاصيل + ملاحظات المراجعة</dd><dt>المخرج</dt><dd>خطة الأيام + قائمة المحذوف مع السبب</dd><dt>ميزة</dt><dd>عند المراجعة يعدّل الخطة السابقة ولا يبدأ من الصفر</dd></dl></div>
+    <div class="agent" style="grid-column:1/-1"><div class="hdr"><div class="ic" style="background:#11A36A">5</div><div><h3>مجهّز الزيارة والمراجِع</h3><div class="en" style="display:block;text-align:right">Visit Preparation Agent</div></div></div>
+      <p class="small" style="margin:6px 0 0">يجلب توقعات الطقس الحقيقية لتواريخ الرحلة ومواقعها من Open‑Meteo، ويقدم نصائح الملابس والأغراض والسلامة. ويعمل أيضًا <b>مراجِعًا للخطة</b>: إذا وجد مشكلة (مثل مكان مكشوف في يوم شديد الحرارة أو ممطر، أو قيادة طويلة جدًا) يعيد الخطة إلى المخطط مع ملاحظات محددة، <b>بحد أقصى جولتين</b>، ويطلب نقل الأماكن لا حذفها.</p>
+      <dl class="kv" style="grid-template-columns:62px 1fr 62px 1fr"><dt>المدخل</dt><dd>الخطة + المواقع + التواريخ</dd><dt>المخرج</dt><dd>قبول أو ملاحظات + نصائح التجهيز</dd></dl></div>
+  </div>
+  <div class="callout small" style="margin-top:10px"><b>فحص الترتيب (بالكود، دون ذكاء اصطناعي):</b> بين المخطط والمراجِع يوجد فحص برمجي يتأكد أن كل فترة فيها نشاط، وأن الأماكن لم تُحذف بصمت. وإذا أسقط النموذج مكانًا دون سبب، يعيده الكود إلى فترة فارغة في يوم يبعد أقل من 150 كم.</div>
+</section>
+
+<section class="pb">
+  <h2 style="margin-top:0">آلية التعاون وتبادل المعلومات (تدفق العمل)</h2>
+  <svg viewBox="0 0 760 520" width="100%">
+    <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#007F80"/></marker>
+    <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#D9822B"/></marker></defs>
+    <g stroke="#007F80" stroke-width="1.8" fill="none" marker-end="url(#a3)">
+      <path d="M380 58 V84"/><path d="M380 140 V166"/><path d="M380 214 V240"/><path d="M380 288 V314"/><path d="M380 354 V380"/><path d="M380 428 V454"/>
+      <path d="M470 112 H600 V164"/><path d="M600 214 V490 H500"/>
+      <path d="M290 112 H150 V164"/><path d="M150 214 V490 H260"/>
+    </g>
+    <path d="M500 404 H545 C590 404 590 334 503 334" stroke="#D9822B" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#a4)"/>
+    <g font-size="11.5" text-anchor="middle" font-weight="600">
+      <rect x="280" y="14" width="200" height="44" rx="22" fill="#E6F4F4" stroke="#00A8A8"/><text x="380" y="41">طلب المستخدم + آخر 10 رسائل</text>
+      <rect x="290" y="84" width="180" height="56" rx="14" fill="#0B3B3C"/><text x="380" y="108" fill="#fff">1. المنسّق</text><text x="380" y="127" fill="#BFF0EF" font-size="10">يحدد المسار</text>
+      <rect x="290" y="166" width="180" height="48" rx="12" fill="#00A8A8"/><text x="380" y="195" fill="#fff">2. المكتشف: يختار الأماكن</text><text x="412" y="156.5" font-size="9.5" fill="#5E6B6C" text-anchor="middle">خطة رحلة</text>
+      <rect x="290" y="240" width="180" height="48" rx="12" fill="#564140"/><text x="380" y="261" fill="#fff">3. الخبير: التفاصيل</text><text x="380" y="278" fill="#E9DCDB" font-size="9.5">(من التخزين المؤقت إن وُجدت)</text>
+      <rect x="260" y="314" width="240" height="40" rx="12" fill="#F2A93B"/><text x="380" y="339" fill="#fff">4. المخطط: خطة يومية حسب المسافات</text>
+      <rect x="260" y="380" width="240" height="48" rx="12" fill="#11A36A"/><text x="380" y="401" fill="#fff">5. مجهّز الزيارة: طقس + مراجعة</text><text x="380" y="419" fill="#DDF5EA" font-size="9.5">مقبولة؟</text>
+      <rect x="260" y="454" width="240" height="56" rx="14" fill="#0B3B3C"/><text x="380" y="478" fill="#fff">المنسّق: صياغة الرد النهائي</text><text x="380" y="497" fill="#BFF0EF" font-size="10">+ حفظ الخطة و agent_trace</text>
+      <rect x="530" y="164" width="140" height="50" rx="12" fill="#fff" stroke="#00A8A8"/><text x="600" y="185">سؤال عن مكان</text><text x="600" y="203" font-size="9.5" fill="#5E6B6C">المنسّق ← الخبير</text>
+      <rect x="80" y="164" width="140" height="50" rx="12" fill="#fff" stroke="#00A8A8"/><text x="150" y="185">تحية أو سؤال عام</text><text x="150" y="203" font-size="9.5" fill="#5E6B6C">رد مباشر سريع</text>
+      <text x="530" y="366" fill="#D9822B" font-size="9.5" text-anchor="middle">لا: ملاحظات</text><text x="530" y="380" fill="#D9822B" font-size="9.5" text-anchor="middle">للمخطط (≤ 2)</text>
+      <text x="398" y="444.5" fill="#007F80" font-size="10" text-anchor="middle">نعم</text>
+      
+    </g>
+  </svg>
+  <h3>كيف تنتقل المعلومات بين الوكلاء؟</h3>
+  <p class="small">كل وكيل له ملف أوامر خاص (System Prompt) واستدعاء مستقل لـ Gemini، ويستقبل ويخرج <b>JSON محدد الشكل</b>. يمرّر المنسّق مخرجات كل وكيل إلى الذي بعده: معرّفات الأماكن من المكتشف، ثم التفاصيل من الخبير، ثم الخطة إلى المراجِع. وتُسجَّل كل خطوة في <span class="en">agent_trace</span> (اسم الوكيل، ملخص المدخل، ملخص المخرج، الزمن، رقم جولة المراجعة)، ويعرضها التطبيق في شاشة «كيف اشتغل الوكلاء». وفي الخطة العادية دون مراجعة تُستخدم <b>4 استدعاءات فقط لـ Gemini</b>.</p>
+  <div class="code">agent_trace: [
+ { agent: "orchestrator", round: 0, did: "route → trip plan" },
+ { agent: "discovery",    round: 0, did: "4 places: Shibam, Bugshan Palace, Al-Ghuwaizi Fort, Khor al-Mukalla" },
+ { agent: "expert",       round: 0, did: "details for the 4 places" },
+ { agent: "planner",      round: 0, did: "3-day draft + overnight cities" },
+ { agent: "visit_prep",   round: 0, did: "weather + issue: long drive to Mukalla on day 3" },
+ { agent: "planner",      round: 1, did: "moved Mukalla arrival and overnight to day 2 · removed: none" },
+ { agent: "visit_prep",   round: 1, did: "approved + packing and safety tips" },
+ { agent: "orchestrator", round: 1, did: "compose final answer" } ]</div>
+  <p class="tiny muted">شكل مبسّط لسجل الوكلاء في مثال حضرموت (القسم 6). السجل الكامل بالأزمنة يظهر في شاشة «كيف اشتغل الوكلاء».</p>
+</section>
+
+<section class="pb">
+  <h2 style="margin-top:0">قاعدة البيانات</h2>
+  <table>
+    <tr><th style="width:22%">الجدول</th><th>المحتوى</th><th style="width:30%">صلاحية الوصول (RLS)</th></tr>
+    <tr><td class="en">cities</td><td>المدن والمناطق وصورها</td><td>قراءة للجميع</td></tr>
+    <tr><td class="en">landmarks · hotels · events</td><td>الأماكن بالعربية والإنجليزية، والصور، والإحداثيات، والفئة، وتواريخ الفعاليات</td><td>قراءة للجميع</td></tr>
+    <tr><td class="en">reviews</td><td>تقييمات وتعليقات المستخدمين</td><td>قراءة للجميع، وكتابة لصاحبها فقط</td></tr>
+    <tr><td class="en">profiles</td><td>الاسم والصورة الشخصية والغلاف</td><td>صاحب الحساب</td></tr>
+    <tr><td class="en">favorites</td><td>الأماكن المفضلة</td><td>صاحب الحساب</td></tr>
+    <tr><td class="en">trips</td><td>الطلب، والخطة <span class="en">plan_json</span>، وسجل الوكلاء <span class="en">agent_trace_json</span></td><td>صاحب الحساب</td></tr>
+    <tr><td class="en">chat_messages</td><td>رسائل محادثة YEMAI (ذاكرة المحادثة)</td><td>صاحب الحساب</td></tr>
+    <tr><td class="en">place_details</td><td>تخزين مؤقت لتفاصيل الخبير لتسريع الطلبات</td><td>الخادم فقط</td></tr>
+  </table>
+
+</section>
+
+<!-- ============ 4. VISUAL IDENTITY ============ -->
+<section class="pb">
+  <div class="sec"><div class="num">4</div><h1>تصميم المنصة والهوية البصرية</h1></div>
+  <p class="sec-sub">الشعار، والألوان، والخطوط، وتصميم الواجهات، والتجاوب مع الأجهزة.</p>
+  <div class="rule"></div>
+
+  <h2>الشعار</h2>
+  <div class="grid" style="grid-template-columns:1fr 1.5fr;align-items:center;gap:16px">
+    <div class="card" style="text-align:center;padding:10px"><img src="img/logo.svg" style="width:42mm"></div>
+    <div>
+      <p>يجمع الشعار الحالي رموز الرحلة اليمنية في شكل واحد:</p>
+      <ul class="check small">
+        <li><b>العمارة الطينية الحضرمية</b> بالبني: هوية المكان وتاريخه.</li>
+        <li><b>الجبال:</b> طبيعة اليمن وتضاريسه.</li>
+        <li><b>الطائرة والمسار الدائري</b> بالأخضر المزرق: الرحلة والحركة.</li>
+        <li><b>دبوس الموقع:</b> الاكتشاف والخرائط، وهو جوهر التطبيق.</li>
+      </ul>
+      <p class="small muted">صُمم بصيغة SVG دون خلفية، فيبقى واضحًا على الخلفيات الفاتحة والداكنة وبأي حجم.</p>
+    </div>
+  </div>
+  <h3>تطور الشعار</h3>
+  <div class="grid" style="grid-template-columns:1fr 40px 1fr;align-items:center">
+    <div class="card" style="text-align:center"><img src="img/old_logo.jpg" style="height:22mm;border-radius:6mm"><div class="small muted">الإصدار الأول في دراسة الحالة: أيقونة تطبيق مربعة</div></div>
+    <div style="text-align:center;color:var(--teal);font-size:18pt">⟵</div>
+    <div class="card" style="text-align:center"><img src="img/logo.svg" style="height:22mm"><div class="small muted">الإصدار الحالي: أبسط، وأوضح بالأحجام الصغيرة، ويعبّر عن «الرحلة»</div></div>
+  </div>
+
+  <h2>الألوان</h2>
+  <div class="grid" style="grid-template-columns:2.2fr 1.4fr 1fr .8fr .8fr;height:36mm;gap:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)">
+    <div style="background:#00A8A8;color:#fff;padding:10px 12px"><b class="en" style="font-size:12pt">Yemen Teal</b><div class="small">اللون الأساسي: الأزرار والعناصر النشطة</div><div class="en small" style="margin-top:8mm;font-weight:700">#00A8A8</div></div>
+    <div style="background:#564140;color:#fff;padding:10px 12px"><b class="en" style="font-size:12pt">Mud Brown</b><div class="small">لون العمارة الطينية والنصوص المميزة</div><div class="en small" style="margin-top:4mm;font-weight:700">#564140</div></div>
+    <div style="background:#F7FBFC;padding:10px 12px"><b class="en">Ivory Mist</b><div class="small">الخلفيات</div><div class="en small" style="margin-top:12mm;font-weight:700">#F7FBFC</div></div>
+    <div style="background:#0B3B3C;color:#fff;padding:10px 8px;writing-mode:vertical-rl"><b class="en">Night · #0B3B3C</b></div>
+    <div style="background:#F2A93B;color:#fff;padding:10px 8px;writing-mode:vertical-rl"><b class="en">Sun · #F2A93B</b></div>
+  </div>
+  <p class="small" style="margin-top:8px">الألوان الثلاثة الأساسية مأخوذة من الشعار، ويُستخدم الأخضر المزرق باعتدال حتى يبقى مميزًا. ولونا <span class="en">Night</span> و<span class="en">Sun</span> مساعدان (الوضع الداكن والتنبيهات). وهناك ألوان وظيفية موثقة كاستثناء في قواعد المشروع: ألوان الوكلاء في الخط الزمني، والطقس، والنصائح، والقلب الأحمر للمفضلة، وعلامة الخريطة.</p>
+
+  <h2>الخطوط والعناصر</h2>
+  <div class="grid g3">
+    <div class="card"><h3>الخط</h3><p class="small" style="margin:0">{{APP_FONT}}، مضمّن داخل التطبيق حتى لا يتأخر ظهوره أو يتغير شكله.</p></div>
+    <div class="card"><h3>الزخرفة اليمنية</h3><p class="small" style="margin:0">شريط زخرفي هندسي <b>أصلي</b> مستوحى من الزخارف اليمنية، يفصل أقسام الرئيسية.</p></div>
+    <div class="card"><h3>الأسلوب</h3><p class="small" style="margin:0">بطاقات بحواف دائرية دون ظلال ثقيلة، وصور كبيرة للأماكن، وأيقونات خطية بسيطة.</p></div>
+  </div>
+</section>
+
+<section class="pb">
+  <h2 style="margin-top:0">رحلة التصميم: من الإطار السلكي إلى الواجهة المنشورة</h2>
+  <p class="small">مرّ التصميم بثلاث مراحل: شاشات متوسطة الدقة في Figma، ثم شاشات عالية الدقة لفكرة الحجز، ثم الواجهات الحالية المنفذة بـ Flutter بعد التحول إلى التخطيط.</p>
+  <div class="grid g2">
+    <div class="fig"><img src="img/cs/p-12.jpg"><div class="cap">المرحلة 1: شاشات متوسطة الدقة (Mid‑Fidelity)</div></div>
+    <div class="fig"><img src="img/cs/p-15.jpg"><div class="cap">المرحلة 2: شاشات عالية الدقة لفكرة الحجز (Hi‑Fi)</div></div>
+  </div>
+  <div class="fig"><img src="img/cs/p-14.jpg" style="max-height:72mm"><div class="cap">لوحة الإلهام (Moodboard) من دراسة الحالة</div></div>
+  <h3>ما الذي تغيّر في الواجهات الحالية؟</h3>
+  <table class="small">
+    <tr><th style="width:28%">قبل (دراسة الحالة)</th><th>بعد (التطبيق المنشور)</th></tr>
+    <tr><td>شاشات حجز ودفع وتذكرة QR</td><td>«خطط رحلتي» ونتيجة الخطة وشاشة «كيف اشتغل الوكلاء»</td></tr>
+    <tr><td>أسعار بالريال على كل بطاقة</td><td>حُذفت كل الأسعار، وفلتر السعر يظهر «قريبًا»</td></tr>
+    <tr><td>بطاقة «حجز قادم» في الرئيسية</td><td>بطاقة «آخر خطة رحلة» مع «اسأل يمن AI»</td></tr>
+    <tr><td>شات بوت بسيط</td><td>محادثة YEMAI متصلة بنظام الوكلاء ولها ذاكرة</td></tr>
+    <tr><td>تقييمات افتراضية</td><td>حُذفت التعليقات الافتراضية، وأصبحت التقييمات من المستخدمين فقط</td></tr>
+    <tr><td>وضع فاتح فقط</td><td>وضع فاتح وداكن، وعربي وإنجليزي</td></tr>
+    <tr><td>الدخول إجباري</td><td>وضع الزائر، والحساب مطلوب للتخطيط فقط</td></tr>
+  </table>
+</section>
+
+<section class="pb">
+  <h2 style="margin-top:0">الواجهات النهائية</h2>
+  <h3>الترحيب والدخول</h3>
+  <div class="phones">
+    <div class="phone"><div class="f"><img src="shots/onboarding.png"></div><div class="cap"><b>الترحيب</b>تعريف سريع بالتطبيق</div></div>
+    <div class="phone"><div class="f"><img src="shots/signup.png"></div><div class="cap"><b>إنشاء حساب</b>كلمة مرور قوية</div></div>
+    <div class="phone"><div class="f"><img src="shots/login.png"></div><div class="cap"><b>تسجيل الدخول</b>مع «الدخول كزائر»</div></div>
+  </div>
+  <h3>الاكتشاف</h3>
+  <div class="phones">
+    <div class="phone"><div class="f"><img src="shots/home.png"></div><div class="cap"><b>الرئيسية</b>المدن، وآخر خطة، والمعالم المميزة</div></div>
+    <div class="phone"><div class="f"><img src="shots/landmarks.png"></div><div class="cap"><b>المعالم</b>قائمة بالصور والتقييم</div></div>
+    <div class="phone"><div class="f"><img src="shots/filters.png"></div><div class="cap"><b>الفلاتر</b>المدينة، والفئة، والتقييم</div></div>
+  </div>
+</section>
+
+<section class="pb">
+  <h3 style="margin-top:0">تفاصيل المكان والخريطة</h3>
+  <div class="phones">
+    <div class="phone"><div class="f"><img src="shots/place_details.png"></div><div class="cap"><b>تفاصيل المكان</b>الصور، والنبذة، و«أضف إلى خطتي»</div></div>
+    <div class="phone"><div class="f"><img src="shots/reviews.png"></div><div class="cap"><b>التقييمات</b>من المستخدمين المسجلين</div></div>
+    <div class="phone"><div class="f"><img src="shots/map.png"></div><div class="cap"><b>الخريطة</b>OpenStreetMap وموقعي</div></div>
+  </div>
+  <h3>الذكاء الاصطناعي: YEMAI</h3>
+  <div class="phones">
+    <div class="phone"><div class="f"><img src="shots/chat.png"></div><div class="cap"><b>المحادثة</b>أسئلة سياحية بذاكرة</div></div>
+    <div class="phone"><div class="f"><img src="shots/plan_form.png"></div><div class="cap"><b>خطط رحلتي</b>المدينة، والأيام، والاهتمامات</div></div>
+    <div class="phone"><div class="f"><img src="shots/plan_result.png"></div><div class="cap"><b>نتيجة الخطة</b>يومًا بيوم مع المبيت</div></div>
+  </div>
+</section>
+
+<section class="pb">
+  <h3 style="margin-top:0">نتيجة الخطة وتعاون الوكلاء وحسابي</h3>
+  <div class="phones">
+    <div class="phone"><div class="f"><img src="shots/plan_tips.png"></div><div class="cap"><b>الطقس والتجهيز</b>من مجهّز الزيارة</div></div>
+    <div class="phone"><div class="f"><img src="shots/agents_timeline.png"></div><div class="cap"><b>كيف اشتغل الوكلاء</b>الخطوات وجولات المراجعة</div></div>
+    <div class="phone"><div class="f"><img src="shots/my_trips.png"></div><div class="cap"><b>رحلاتي</b>الخطط المحفوظة</div></div>
+  </div>
+  <div class="phones">
+    <div class="phone"><div class="f"><img src="shots/profile.png"></div><div class="cap"><b>حسابي</b>الصورة والغلاف من المعرض</div></div>
+    <div class="phone"><div class="f"><img src="shots/favorites.png"></div><div class="cap"><b>المفضلة</b>الأماكن المحفوظة</div></div>
+    <div class="phone"><div class="f"><img src="shots/guest_gate.png"></div><div class="cap"><b>وضع الزائر</b>طلب حساب عند التخطيط</div></div>
+  </div>
+</section>
+
+<section class="pb">
+  <h2 style="margin-top:0">الوضع الداكن ورسالة التفعيل</h2>
+  <div class="phones">
+    <div class="phone"><div class="f"><img src="shots/home_dark.png"></div><div class="cap"><b>الرئيسية (داكن)</b></div></div>
+    <div class="phone"><div class="f"><img src="shots/place_details_dark.png"></div><div class="cap"><b>تفاصيل المكان (داكن)</b></div></div>
+    <div class="phone"><div class="f"><img src="shots/activation_email.png"></div><div class="cap"><b>رسالة التفعيل</b>بهوية YEMTRIP ومن اليمين لليسار</div></div>
+  </div>
+  <h2>التجاوب مع الأجهزة</h2>
+  <p class="small">التطبيق مكتوب بـ Flutter، فيعمل بالكود نفسه على متصفح الجوال والحاسوب وأندرويد. والصورة التالية للمنصة على شاشة حاسوب:</p>
+  <div class="wide"><img src="shots/desktop_home.png" style="max-height:82mm;object-fit:contain"><div class="cap">YEMTRIP على متصفح الحاسوب (عرض 1440 بكسل)</div></div>
+  <h3>سهولة الاستخدام</h3>
+  <div class="grid g4 small">
+    <div class="card">واجهة RTL كاملة، والإنجليزية LTR تلقائيًا.</div>
+    <div class="card">رسائل أخطاء عربية مع زر «إعادة المحاولة».</div>
+    <div class="card">حالات فارغة واضحة، مثل «لا توجد نتائج».</div>
+    <div class="card">رسائل تأكيد للإجراءات، مثل «أُزيل من المفضلة».</div>
+  </div>
+</section>
+
+<!-- ============ 5. AI DEVELOPMENT ============ -->
+<section class="pb">
+  <div class="sec"><div class="num">5</div><h1>مراحل التطوير باستخدام الذكاء الاصطناعي</h1></div>
+  <p class="sec-sub">الأدوات وأسباب اختيارها، وأهم الأوامر، والتعديلات والتحسينات التي أجريناها على النتائج.</p>
+  <div class="rule"></div>
+
+  <h2>طريقة العمل</h2>
+  <p>لم يكن لدى الفريق خبرة سابقة في البرمجة، فاعتمدنا أسلوب <b>«المخطِّط والمنفِّذ»</b>: نخطط ونحلل ونكتب الأوامر خطوة بخطوة مع <b>Claude</b> في المحادثة، ثم نلصق الأوامر في <b>Claude Code</b> الذي يكتب الكود ويشغّله ويختبره وينشره على جهازنا. وبعد كل خطوة نجرّب التطبيق بأنفسنا ونرجع بالنتيجة (صورة أو رسالة خطأ) لنحسّن الأمر التالي.</p>
+  <svg viewBox="0 0 760 150" width="100%">
+    <defs>
+      <marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#007F80"/></marker>
+      <marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#D9822B"/></marker>
+    </defs>
+    <g font-size="11.5" font-weight="600" text-anchor="middle">
+      <rect x="600" y="20" width="150" height="56" rx="14" fill="#E6F4F4" stroke="#00A8A8"/><text x="675" y="45">الفريق</text><text x="675" y="63" font-size="9.5" fill="#5E6B6C">الفكرة + التجربة</text>
+      <rect x="410" y="20" width="150" height="56" rx="14" fill="#0B3B3C"/><text x="485" y="45" fill="#fff">Claude</text><text x="485" y="63" font-size="9.5" fill="#BFF0EF">تخطيط + كتابة الأوامر</text>
+      <rect x="220" y="20" width="150" height="56" rx="14" fill="#00A8A8"/><text x="295" y="45" fill="#fff">Claude Code</text><text x="295" y="63" font-size="9.5" fill="#fff">كود + اختبار + نشر</text>
+      <rect x="30" y="20" width="150" height="56" rx="14" fill="#fff" stroke="#00A8A8"/><text x="105" y="45">التطبيق المنشور</text><text x="105" y="63" font-size="9.5" fill="#5E6B6C">yemtrip.vercel.app</text>
+    </g>
+    <g stroke="#007F80" stroke-width="1.8" fill="none" marker-end="url(#a5)"><path d="M600 48 H563"/><path d="M410 48 H373"/><path d="M220 48 H183"/></g>
+    <path d="M105 78 V104 Q105 112 113 112 H667 Q675 112 675 104 V80" stroke="#D9822B" stroke-width="1.8" fill="none" stroke-dasharray="6 4" marker-end="url(#a6)"/>
+    <text x="390" y="134" font-size="10.5" fill="#B5651D" text-anchor="middle" font-weight="600">ملاحظات وصور ورسائل خطأ تعود لتحسين الأمر التالي</text>
+  </svg>
+
+  <h2>الأدوات المستخدمة وسبب اختيارها</h2>
+  <table>
+    <tr><th style="width:20%">الأداة</th><th style="width:30%">الاستخدام</th><th>سبب الاختيار</th></tr>
+    <tr><td><b>Figma · FigJam</b></td><td>البحث، وتدفق المستخدم، وتصميم الواجهات</td><td>أداة الفريق الأساسية في UX/UI، ومنها نقل Claude Code الواجهات إلى الكود.</td></tr>
+    <tr><td><b>Claude</b> (محادثة)</td><td>تحليل الفكرة، وتقسيم العمل إلى خطوات، وكتابة الأوامر، ومراجعة النتائج والأخطاء</td><td>يشرح بالعربية خطوة بخطوة، ويكتب أوامر إنجليزية دقيقة، ويحلل لقطات الشاشة.</td></tr>
+    <tr><td><b>Claude Code</b></td><td>كتابة الكود، والاختبار، والنشر، والمراجعات الثلاث</td><td>يعمل مباشرة على ملفات المشروع في الجهاز، ويشغّل الأوامر والاختبارات بنفسه، ويحفظ قواعد المشروع في <span class="en">CLAUDE.md</span>.</td></tr>
+    <tr><td><b>Google Gemini</b></td><td>النموذج اللغوي داخل الوكلاء الخمسة</td><td>حصة مجانية مناسبة لمشروع طلابي، ودعم جيد للعربية، ونموذج <span class="en">flash‑lite</span> سريع ويناسب مهلة الدالة.</td></tr>
+    <tr><td><b>Flutter</b></td><td>بناء التطبيق</td><td>كود واحد للويب وأندرويد، وواجهات قريبة جدًا من تصميم Figma.</td></tr>
+    <tr><td><b>Supabase</b></td><td>قاعدة البيانات، والدخول، والصور، ودوال الوكلاء</td><td>كل ما نحتاجه في خدمة مجانية واحدة، مع RLS لحماية البيانات.</td></tr>
+    <tr><td><b>Vercel · GitHub</b></td><td>الاستضافة، وحفظ الشيفرة، والفحص التلقائي</td><td>رابط مجاني سريع مع رؤوس أمان، واختبارات تعمل تلقائيًا عند كل رفع.</td></tr>
+    <tr><td><b>Open‑Meteo · OSM · Brevo</b></td><td>الطقس، والخرائط، وبريد التفعيل</td><td>مجانية ولا تحتاج مفاتيح في التطبيق (Brevo يُضبط في لوحة Supabase فقط).</td></tr>
+  </table>
+</section>
+
+<section class="pb">
+  <h2 style="margin-top:0">مراحل التطوير</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><div class="b"><b>البحث والتصميم (Figma):</b> مقابلات، وشخصية المستخدم، وتحليل المنافسين، وشاشات متوسطة ثم عالية الدقة.</div></div>
+    <div class="step"><div class="n">2</div><div class="b"><b>إعادة صياغة الفكرة:</b> مقترح التحول من الحجز إلى التخطيط، واعتماد الوكلاء الخمسة والتحسينات.</div></div>
+    <div class="step"><div class="n">3</div><div class="b"><b>تجهيز البيئة:</b> تثبيت Flutter وClaude Code، وإنشاء مشاريع Supabase وGoogle AI Studio وGitHub.</div></div>
+    <div class="step"><div class="n">4</div><div class="b"><b>بناء الواجهات من Figma:</b> نقل الشاشات إلى Flutter، ثم تعديلات التصميم (الخريطة الحقيقية، وصور عالية الدقة، والزخرفة اليمنية، والوضع الداكن).</div></div>
+    <div class="step"><div class="n">5</div><div class="b"><b>قاعدة البيانات والدخول:</b> الجداول، والسياسات، والبيانات الحقيقية للأماكن بإحداثياتها، وربط الشاشات.</div></div>
+    <div class="step"><div class="n">6</div><div class="b"><b>بناء الوكلاء:</b> خمسة وكلاء في دالة Edge، مع سجل الوكلاء وحفظ الخطط.</div></div>
+    <div class="step"><div class="n">7</div><div class="b"><b>ربط الوكلاء بالتطبيق:</b> المحادثة، و«خطط رحلتي»، وشاشة «كيف اشتغل الوكلاء»، و«رحلاتي».</div></div>
+    <div class="step"><div class="n">8</div><div class="b"><b>تحسين الوكلاء:</b> حل مشكلات المهلة والحصة، وتحسين حلقة المراجعة، واللغة الفصحى، والتخزين المؤقت.</div></div>
+    <div class="step"><div class="n">9</div><div class="b"><b>تحسينات المستخدم:</b> وضع الزائر، وبريد التفعيل، والتقييمات الحقيقية، وحذف الأسعار، والصور الشخصية، والفلاتر.</div></div>
+    <div class="step"><div class="n">10</div><div class="b"><b>النشر:</b> على Vercel (بعد إيقاف حساب Netlify)، وإعداد بريد Brevo.</div></div>
+    <div class="step"><div class="n">11</div><div class="b"><b>ثلاث مراجعات احترافية:</b> الأمان، ثم الأداء، ثم قابلية الصيانة، بموافقة الفريق على كل دفعة قبل تنفيذها.</div></div>
+  </div>
+
+  <h2>نمو الاختبارات الآلية مع تقدّم المشروع</h2>
+  <div class="card keep">
+    <div class="grid" style="grid-template-columns:130px 1fr 44px;gap:7px 10px;align-items:center;font-size:9pt">
+      <span>بعد ربط قاعدة البيانات</span><div class="bar"><i style="width:15%"></i></div><b class="en">58</b>
+      <span>بعد ربط الوكلاء</span><div class="bar"><i style="width:19%"></i></div><b class="en">75</b>
+      <span>بعد تحسينات المحادثة</span><div class="bar"><i style="width:68%"></i></div><b class="en">266</b>
+      <span>بعد مراجعة الصيانة</span><div class="bar"><i style="width:100%"></i></div><b class="en">389</b>
+    </div>
+    <p class="tiny muted" style="margin:6px 0 0">عدد اختبارات Flutter الناجحة كما أبلغ عنها Claude Code في نهاية كل مرحلة. وأُضيفت لاحقًا 23 اختبارًا لكود الوكلاء (Deno) بعد أن كانت 7.</p>
+  </div>
+</section>
+
+<section class="pb">
+  <h2 style="margin-top:0">أهم الأوامر (Prompts)</h2>
+  <p class="small">نعرض الأوامر الأساسية فقط. كُتبت الأوامر بالإنجليزية لأنها أدق مع أدوات البرمجة، وكان الشرح لنا بالعربية.</p>
+
+  <div class="prompt"><div class="hd"><b>الأمر 1: بناء نظام الوكلاء المتعددين (مقتطف)</b><span class="chip t">Claude Code</span></div>
+<pre>Build the real multi-agent system as Supabase Edge Functions (TypeScript/Deno). The Gemini key will
+be stored as a Supabase secret named GEMINI_API_KEY; never put it in the app or the repo.
+Agents (each with its own system prompt file, typed JSON input/output, and its own Gemini call):
+1. Orchestrator: understands the message, decides which agents to call and in what order, composes
+   the final answer. For a simple question it may call only the Expert.
+2. Destination Discovery: suggests places matching interests and city, explains why. Must prefer
+   places that exist in our database and return their ids so the app can link to them.
+3. Destination Expert: details for each place (history, nature, activities, best time to visit).
+4. Trip Planner: day-by-day itinerary (morning/afternoon/evening), grouping nearby places by lat/lng.
+5. Visit Preparation: real weather from Open-Meteo, clothing/items/safety tips, and REVIEWS the plan:
+   if it finds a problem it sends feedback to the Trip Planner to revise. Maximum 2 revision rounds.
+- Log every step to agent_trace (agent, input summary, output summary, time, revision round).
+- Handle errors and Gemini rate limits with clear Arabic messages. Write docs/agents.md + Mermaid.</pre>
+    <div class="ft"><b>لماذا كتبناه هكذا؟</b> حددنا لكل وكيل مدخلًا ومخرجًا بصيغة JSON حتى يكون التعاون حقيقيًا وقابلًا للاختبار، ووضعنا حدًا لجولات المراجعة حتى لا تطول المدة، ومنعنا وضع المفتاح في التطبيق.</div></div>
+
+  <div class="prompt"><div class="hd"><b>الأمر 2: ربط الوكلاء بالتطبيق وإظهار تعاونهم (مقتطف)</b><span class="chip t">Claude Code</span></div>
+<pre>Connect the agents to the app:
+1. YEMAI Chat screen: send messages to the Orchestrator, show replies with a typing indicator,
+   and load chat history for the logged-in user.
+2. "Plan my trip" screen: send city, days, interests and dates, then show the day-by-day plan,
+   place cards that open the details screen, weather and preparation tips.
+3. Under every plan, add a collapsible "كيف اشتغل الوكلاء" timeline from agent_trace showing each
+   agent, what it did, and any revision rounds between the Planner and Visit Preparation agents.
+4. Save plans to "My Trips" and show the latest one in the Home card.</pre>
+    <div class="ft"><b>النتيجة:</b> شاشة «كيف اشتغل الوكلاء» هي الدليل المرئي على أن الوكلاء يتعاونون فعلًا، وليس وكيلًا واحدًا.</div></div>
+</section>
+
+<section class="pb">
+  <div class="prompt" style="margin-top:0"><div class="hd"><b>الأمر 3: إصلاح حلقة المراجعة (ملخص الأمر)</b><span class="chip t">Claude Code</span></div>
+<pre>When the reviewer asks for a revision, the planner must start from the previous plan and fix the
+problem by reordering slots or moving places between days. It may only remove a place with a
+reason (add a "removed" list). The reviewer must ask to move places, never to delete them.
+All agents must write simple Modern Standard Arabic, even if the user writes in dialect.
+Run the Hadramawt request 3 times and show me the plans before and after the revision.</pre>
+    <div class="ft"><b>المشكلة التي عالجها:</b> لاحظنا في التجربة أن الخطة المعدّلة قد تُسقط مكانًا، وأن بعض الردود بالعامية. <b>بعد الإصلاح:</b> طلب المراجِع تعديلًا في جولتين من 3، واحتفظت الخطتان المعدّلتان بالأماكن الأربعة كلها، ولم تظهر كلمات عامية في الردود.</div></div>
+
+  <div class="prompt"><div class="hd"><b>الأمر 4: مراجعة الأمان (مقتطف من ملف المراجعة)</b><span class="chip t">Claude Code</span></div>
+<pre># Yemen Trip — Security Audit &amp; Remediation Workflow
+## Role
+Act as a senior mobile application security engineer specializing in Flutter/Android, backend/API
+security, secure architecture, and practical application security testing. Review the existing
+Yemen Trip application as a real, already-built product...
+(Report first, no code changes. Wait for my approval before each fix batch.)</pre>
+    <div class="ft"><b>الأسلوب:</b> التقرير أولًا دون تعديل، ثم نوافق على دفعة إصلاحات صغيرة، ثم الاختبار والنشر. واستخدمنا الأسلوب نفسه لمراجعتي الأداء والصيانة.</div></div>
+
+  <div class="prompt"><div class="hd"><b>الأمر 5: تثبيت المعايير لكل تعديل قادم (ملخص الأمر)</b><span class="chip t">Claude Code</span></div>
+<pre>Add a "Project rules (apply to every change)" section to CLAUDE.md with everything we approved in
+the three audits: no secrets in the app or repo, RLS and explicit grants for every new table,
+security on the server, user and AI text is data not instructions, never log tokens, follow the
+design system, small changes, run analyze and tests, Arabic error messages with retry,
+update docs, commit, push and deploy, and plan first for big changes.</pre>
+    <div class="ft"><b>الفائدة:</b> أي تعديل بعد المراجعات يلتزم تلقائيًا بالقواعد الـ 12 نفسها دون تكرارها في كل أمر.</div></div>
+
+  <h2>تعديلات وتحسينات أجريناها على نتائج الذكاء الاصطناعي</h2>
+  <table class="small">
+    <tr><th style="width:30%">ما لاحظناه</th><th>ما عدّلناه</th></tr>
+    <tr><td>أخطاء 503 وردود مقطوعة، ثم تجاوز الحصة (429)</td><td>تغيير النموذج الافتراضي إلى <span class="en">gemini-3.5-flash-lite</span> بعد التجربة، ورسائل عربية واضحة.</td></tr>
+    <tr><td>انتهاء مهلة الدالة (150 ثانية)</td><td>ميزانية داخلية 120 ثانية، ومسار سريع للتحية، وبديل عند فشل الصياغة، واستدعاءات متوازية للخبير.</td></tr>
+    <tr><td>حذف أماكن عند المراجعة</td><td>التعديل على الخطة السابقة، وقائمة «المحذوف مع السبب»، وإرجاع المكان بالكود.</td></tr>
+    <tr><td>حساب زمن التنقل من آخر مكان بدل مدينة المبيت</td><td>بداية كل يوم من مدينة المبيت.</td></tr>
+    <tr><td>ردود بالعامية أحيانًا</td><td>قاعدة لغة مشتركة: فصحى مبسطة.</td></tr>
+    <tr><td>أماكن من خارج التطبيق لا يمكن فتحها</td><td>تفضيل أماكن قاعدة البيانات وإرجاع معرّفاتها.</td></tr>
+    <tr><td>بطء خطوة الخبير</td><td>جدول تخزين مؤقت <span class="en">place_details</span>.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 6. IMPLEMENTATION & TESTING ============ -->
+<section class="pb">
+  <div class="sec"><div class="num">6</div><h1>التنفيذ والاختبار</h1></div>
+  <p class="sec-sub">الوظائف المنفذة، وأمثلة توضح عمل الوكلاء وتعاونهم، ونتائج الاختبارات، والمشكلات التي عالجناها.</p>
+  <div class="rule"></div>
+
+  <h2>الوظائف المنفذة</h2>
+  <div class="grid g3 small">
+    <div class="card"><ul class="check" style="margin:0"><li>الترحيب</li><li>إنشاء حساب وتفعيله بالبريد</li><li>تسجيل الدخول والخروج</li><li>وضع الزائر</li><li>العربية والإنجليزية</li></ul></div>
+    <div class="card"><ul class="check" style="margin:0"><li>المدن والمعالم والفنادق والفعاليات</li><li>الفلاتر وشريط التقييم</li><li>تفاصيل المكان والخريطة</li><li>الاتجاهات في Google Maps</li><li>التقييمات والمفضلة</li></ul></div>
+    <div class="card"><ul class="check" style="margin:0"><li>محادثة YEMAI بذاكرة</li><li>خطط رحلتي بالوكلاء الخمسة</li><li>كيف اشتغل الوكلاء</li><li>رحلاتي وآخر خطة</li><li>الملف والصور والوضع الداكن</li></ul></div>
+  </div>
+
+  <h2>مثال حقيقي على تعاون الوكلاء</h2>
+  <div class="callout"><b>طلب المستخدم:</b> «أريد رحلة لمدة ثلاثة أيام في حضرموت، وأحب الأماكن التاريخية والطبيعية».</div>
+  <div class="steps small">
+    <div class="step"><div class="n">1</div><div class="b"><b>المنسّق:</b> صنّف الطلب «خطة رحلة» وشغّل المسار الكامل.</div></div>
+    <div class="step"><div class="n">2</div><div class="b"><b>المكتشف:</b> اختار 4 أماكن من قاعدة البيانات: مدينة شبام القديمة، وقصر بقشان، وحصن الغويزي، وخور المكلا.</div></div>
+    <div class="step"><div class="n">3</div><div class="b"><b>الخبير:</b> أضاف تفاصيل كل مكان وأفضل وقت لزيارته.</div></div>
+    <div class="step"><div class="n">4</div><div class="b"><b>المخطط:</b> بنى مسودة 3 أيام حسب المسافات.</div></div>
+    <div class="step"><div class="n">5</div><div class="b"><b>مجهّز الزيارة (المراجعة الأولى):</b> وجد أن القيادة إلى المكلا في اليوم الثالث طويلة، وطلب نقل الوصول إلى المكلا والمبيت إلى اليوم الثاني.</div></div>
+    <div class="step"><div class="n">6</div><div class="b"><b>المخطط (جولة 1):</b> نقل القيادة الطويلة إلى اليوم الثاني، ووازن الأنشطة. المحذوف: لا شيء.</div></div>
+    <div class="step"><div class="n">7</div><div class="b"><b>مجهّز الزيارة (المراجعة الثانية):</b> لا مشكلات، وأضاف الطقس ونصائح التجهيز. ثم صاغ المنسّق الرد النهائي.</div></div>
+  </div>
+  <table class="small" style="margin-top:8px">
+    <tr><th style="width:17%">اليوم</th><th>الصباح</th><th>الظهر</th><th>المساء</th></tr>
+    <tr><td><b>1 · شبام</b></td><td>جولة مبكرة في أزقة شبام الطينية في الضوء الهادئ</td><td>غداء من الأكل الشعبي واستراحة</td><td>السوق الشعبي للحرف اليدوية، والغروب عند سور المدينة</td></tr>
+    <tr><td><b>2 · بقشان ثم المكلا</b></td><td>قصر بقشان (83 كم، نحو 130 دقيقة): تصوير الواجهة الملونة والعمارة الطينية</td><td>القيادة إلى المكلا مع غداء واستراحة في الطريق</td><td>الوصول إلى المكلا، ونزهة خفيفة، والمبيت</td></tr>
+    <tr><td><b>3 · المكلا</b></td><td>جولة صباحية في أسواق المكلا وفطور محلي</td><td>حصن الغويزي وصور بانورامية للمدينة</td><td>خور المكلا (3 كم): مشي على الخور والعشاء</td></tr>
+  </table>
+  <p class="tiny muted">من تشغيل فعلي على النظام المنشور (19 ثانية مع جولة مراجعة). في التشغيل الثالث طلب المراجِع نقل شبام من المساء إلى الصباح، فنقلها المخطط دون حذف شيء.</p>
+</section>
+
+<section class="pb">
+  <h2 style="margin-top:0">الدليل من التطبيق</h2>
+  <div class="phones">
+    <div class="phone"><div class="f"><img src="shots/plan_form.png"></div><div class="cap"><b>إدخال الطلب</b></div></div>
+    <div class="phone"><div class="f"><img src="shots/plan_result.png"></div><div class="cap"><b>الخطة النهائية</b></div></div>
+    <div class="phone"><div class="f"><img src="shots/agents_timeline.png"></div><div class="cap"><b>سجل الوكلاء</b>مع جولة مراجعة</div></div>
+  </div>
+
+  <h2>أنواع الاختبار</h2>
+  <div class="grid g2">
+    <div class="card"><h3>اختبارات آلية</h3><ul class="small" style="margin:0"><li><b>389</b> اختبار Flutter للواجهات والبيانات والنصوص.</li><li><b>23</b> اختبارًا لكود الوكلاء (حدود المدخلات، والأخطاء، والتخزين المؤقت، والطقس، والأمان).</li><li>اختبار يتأكد أن لكل نص في التطبيق عربي وإنجليزي.</li><li><span class="en">flutter analyze</span> دون أي ملاحظة.</li></ul></div>
+    <div class="card"><h3>اختبار يدوي وتجربة فعلية</h3><ul class="small" style="margin:0"><li>تجربة كل شاشة في الوضعين الفاتح والداكن على الجوال والحاسوب.</li><li>تشغيل طلبات حقيقية متكررة للوكلاء ومقارنة الخطط قبل المراجعة وبعدها.</li><li>تجربة الأخطاء: انقطاع الإنترنت، وحصة Gemini، والبريد المسجل مسبقًا.</li></ul></div>
+    <div class="card"><h3>فحص تلقائي (CI)</h3><p class="small" style="margin:0">على GitHub Actions عند كل رفع: اختبارات الوكلاء (نحو 10 ثوانٍ) واختبارات Flutter (نحو 3 دقائق). ونجح من أول تشغيل.</p></div>
+    <div class="card"><h3>مراجعات متخصصة</h3><p class="small" style="margin:0">مراجعة أمان، ومراجعة أداء، ومراجعة صيانة، ولكل منها تقرير محفوظ في <span class="en">docs/audits</span>.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:8px">
+    <div class="fig"><img src="shots/evidence_tests.png"><div class="cap">نتيجة تشغيل الاختبارات</div></div>
+    <div class="fig"><img src="shots/evidence_ci.png"><div class="cap">نتيجة الفحص التلقائي على GitHub</div></div>
+  </div>
+</section>
+
+<section class="pb">
+  <h2 style="margin-top:0">نتائج مراجعة الأمان</h2>
+  <p class="small">وجدت المراجعة 18 نقطة (F1–F18)، ولا توجد أي مفاتيح سرية في الكود أو سجل git أو نسخة الويب. عالجناها على دفعتين:</p>
+  <table class="small">
+    <tr><th style="width:8%">#</th><th style="width:13%">الأولوية</th><th>المشكلة</th><th>المعالجة</th><th style="width:11%" class="c">الحالة</th></tr>
+    <tr><td class="en">F1</td><td><span class="tag hi">عالية</span></td><td>حقول طلب الرحلة بلا حد للطول أو العدد</td><td>حدود: 10 اهتمامات × 40 حرفًا، والمدينة 60 حرفًا، وصيغة تاريخ ثابتة</td><td class="c"><span class="tag done">عولجت</span></td></tr>
+    <tr><td class="en">F2</td><td><span class="tag md">متوسطة</span></td><td>حد الاستخدام يسمح بالطلب إذا فشل فحصه</td><td>يُرفض الطلب برسالة «مشغول» وزر إعادة المحاولة</td><td class="c"><span class="tag done">عولجت</span></td></tr>
+    <tr><td class="en">F3</td><td><span class="tag md">متوسطة</span></td><td>كشف البريد المسجل مسبقًا</td><td>الرسالة نفسها في الحالتين</td><td class="c"><span class="tag done">عولجت</span></td></tr>
+    <tr><td class="en">F4</td><td><span class="tag md">متوسطة</span></td><td>كلمة مرور 6 أحرف دون شروط</td><td>8 أحرف على الأقل بحروف وأرقام في الخادم والتطبيق</td><td class="c"><span class="tag done">عولجت</span></td></tr>
+    <tr><td class="en">F5</td><td><span class="tag md">متوسطة</span></td><td>كلمة مرور حساب التجربة في README</td><td>تغييرها، وحفظها في ملف خاص غير مرفوع</td><td class="c"><span class="tag done">عولجت</span></td></tr>
+    <tr><td class="en">F6</td><td><span class="tag md">متوسطة</span></td><td>غياب CSP ورؤوس الحماية</td><td>CSP وX‑Frame‑Options وnosniff وReferrer‑Policy على Vercel</td><td class="c"><span class="tag done">عولجت</span></td></tr>
+    <tr><td class="en">F7</td><td><span class="tag md">متوسطة</span></td><td>إعدادات نسخة أندرويد</td><td>عند بناء ملف APK النهائي</td><td class="c"><span class="tag wait">مؤجلة</span></td></tr>
+    <tr><td class="en">F8–F14</td><td><span class="tag lo">منخفضة</span></td><td>عرض ملفات الصور، وحقن الأوامر، ورسائل الأخطاء الداخلية، وحجم الكتابة، والصلاحيات، وطول الاسم</td><td>تقييد، وقاعدة «النص بيانات لا أوامر»، ورسائل عامة، وحدود، وصلاحيات دقيقة</td><td class="c"><span class="tag done">عولجت</span></td></tr>
+    <tr><td class="en">F15–F18</td><td><span class="tag in">معلوماتية</span></td><td>ملاحظات بلا خطر مباشر</td><td>وُثّقت في التقرير</td><td class="c"><span class="tag in">موثّقة</span></td></tr>
+  </table>
+
+  <h2>نتائج مراجعة الأداء (قبل وبعد)</h2>
+  <div class="card keep">
+    <div class="grid" style="grid-template-columns:150px 1fr 120px;gap:8px 12px;align-items:center;font-size:9pt">
+      <b>صور المدن</b><div><div class="bar am"><i style="width:100%"></i></div><div class="bar" style="margin-top:3px"><i style="width:7%"></i></div></div><span class="en">6.7 MB → 0.47 MB</span>
+      <b>ملف التطبيق main.dart.js</b><div><div class="bar am"><i style="width:100%"></i></div><div class="bar" style="margin-top:3px"><i style="width:86%"></i></div></div><span class="en">1.41 MB → 1.22 MB</span>
+      <b>خطوة الخبير</b><div><div class="bar am"><i style="width:100%"></i></div><div class="bar" style="margin-top:3px"><i style="width:40%"></i></div></div><span>2.3 ث → أقل من 1 ث</span>
+      <b>ظهور شاشة البداية</b><div class="small">شاشة بداية فورية في <span class="en">index.html</span> وتحميل مؤجل لأجزاء الخريطة والوكلاء</div><span>2–3 ثوانٍ</span>
+    </div>
+    <p class="tiny muted" style="margin:6px 0 0">الشريط البرتقالي قبل التحسين، والأخضر بعده.</p>
+  </div>
+
+  <h2>نتائج مراجعة الصيانة</h2>
+  <ul class="check small">
+    <li>توثيق الوكلاء في <span class="en">docs/agents.md</span> مطابقًا للكود، مع مخطط Mermaid.</li>
+    <li>دليل لأي مطوّر جديد في README، وقسم «ابدأ من هنا» في <span class="en">CLAUDE.md</span>.</li>
+    <li>اختبارات الوكلاء من 7 إلى 23، واختبار اكتمال النصوص، وحذف كود ومكتبات غير مستخدمة.</li>
+    <li>فحص تلقائي CI على GitHub Actions.</li>
+  </ul>
+</section>
+
+<section class="pb">
+  <h2 style="margin-top:0">المشكلات التي عالجناها أثناء التنفيذ</h2>
+  <table class="small">
+    <tr><th style="width:30%">المشكلة</th><th style="width:30%">السبب</th><th>الحل</th></tr>
+    <tr><td>الوكلاء لا يردون أو يتوقفون</td><td>مهلة الدالة 150 ثانية، وضغط على Gemini</td><td>ميزانية 120 ثانية، ومسار سريع، وبديل للصياغة، واستدعاءات متوازية</td></tr>
+    <tr><td>خطأ تجاوز الحصة 429</td><td>حصة النموذج المجانية</td><td>الانتقال إلى <span class="en">flash‑lite</span>، وحد 20 طلبًا في الساعة لكل مستخدم</td></tr>
+    <tr><td>رسائل التفعيل لا تصل</td><td>خطأ إملائي في عنوان SMTP (<span class="en">bravo</span>)</td><td>اكتشفناه من سجلات Auth وصححناه إلى <span class="en">smtp-relay.brevo.com</span></td></tr>
+    <tr><td>الشعار لا يظهر في البريد</td><td>Gmail لا يدعم SVG</td><td>نسخة PNG مستضافة على Vercel</td></tr>
+    <tr><td>عارض الصور يعرض الصورة صغيرة</td><td>تخطيط العارض</td><td>عارض جديد بأسلوب واتساب: خلفية ضبابية وصورة دائرية</td></tr>
+    <tr><td>أيقونة القلب لا تظهر في الوضع الداكن</td><td>لون الأيقونة</td><td>إصلاح وتجربة في الوضعين</td></tr>
+    <tr><td>تقييمات افتراضية غير حقيقية</td><td>بيانات تجريبية قديمة</td><td>حذفها، مع إبقاء التقييم والتعليق للمستخدمين</td></tr>
+    <tr><td>لقطات شاشة فارغة عند الاختبار</td><td>انقطاع الإنترنت (CanvasKit يُحمَّل من الشبكة)</td><td>إعادة التشغيل بعد التأكد من الاتصال وقراءة سجل المتصفح</td></tr>
+  </table>
+</section>
+
+<!-- ============ 7. DEPLOYMENT ============ -->
+<section class="pb">
+  <div class="sec"><div class="num">7</div><h1>نشر المنصة</h1></div>
+  <p class="sec-sub">خدمة الاستضافة، وخطوات النشر، ورابط المنصة.</p>
+  <div class="rule"></div>
+
+  <div class="card dark" style="text-align:center;padding:16px">
+    <div class="small" style="color:#BFF0EF">رابط المنصة المنشورة</div>
+    <div class="en" style="font-size:22pt;font-weight:700">yemtrip.vercel.app</div>
+    <div class="small" style="opacity:.85">يعمل على متصفح الجوال والحاسوب</div>
+  </div>
+
+  <h2>الخدمات المستخدمة في النشر</h2>
+  <table>
+    <tr><th style="width:22%">الخدمة</th><th>ما الذي نُشر عليها</th></tr>
+    <tr><td><b>Vercel</b></td><td>نسخة الويب من التطبيق، مع رؤوس الأمان (CSP) وقواعد التخزين المؤقت في <span class="en">web/vercel.json</span></td></tr>
+    <tr><td><b>Supabase</b></td><td>قاعدة البيانات والسياسات، والدخول، والصور، ودالة الوكلاء <span class="en">agents</span>، والأسرار</td></tr>
+    <tr><td><b>Brevo</b></td><td>إرسال رسائل التفعيل باسم YEMTRIP (مربوط في إعدادات Supabase)</td></tr>
+    <tr><td><b>GitHub</b></td><td>الشيفرة المصدرية والفحص التلقائي</td></tr>
+  </table>
+  <p class="small muted">بدأنا النشر على Netlify، لكن الحساب أُوقف، فنقلنا الاستضافة إلى Vercel دون أي تغيير في الكود.</p>
+
+  <h2>خطوات النشر</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><div class="b"><b>الأسرار على الخادم:</b> يكتبها عضو الفريق بنفسه في نافذة منفصلة، ولا تُلصق في أي محادثة.<div class="code">npx supabase secrets set GEMINI_API_KEY=********</div></div></div>
+    <div class="step"><div class="n">2</div><div class="b"><b>نشر دالة الوكلاء:</b><div class="code">npx supabase functions deploy agents</div></div></div>
+    <div class="step"><div class="n">3</div><div class="b"><b>بناء الويب ونشره بأمان:</b> سكربت يفحص عدم وجود أسرار في الملفات، ويبني التطبيق بالمتغيرات العامة فقط (<span class="en">.env.web</span>)، ثم ينشره على Vercel.<div class="code">powershell -ExecutionPolicy Bypass -File tool/deploy_web.ps1</div></div></div>
+    <div class="step"><div class="n">4</div><div class="b"><b>إعدادات Supabase:</b> رابط الموقع وروابط إعادة التوجيه، وقالب رسالة التفعيل، وإعدادات SMTP، والحد الأدنى لكلمة المرور.</div></div>
+    <div class="step"><div class="n">5</div><div class="b"><b>التحقق بعد النشر:</b> فتح الرابط، وإنشاء حساب، وتخطيط رحلة، والتأكد من نجاح CI.</div></div>
+  </div>
+</section>
+
+<!-- ============ 8. RESULTS & CHALLENGES ============ -->
+<section class="pb">
+  <div class="sec"><div class="num">8</div><h1>النتائج والتحديات</h1></div>
+  <p class="sec-sub">ما تم إنجازه، والصعوبات التي واجهت الفريق، وكيف تغلبنا عليها.</p>
+  <div class="rule"></div>
+
+  <h2>ما تم إنجازه</h2>
+  <div class="stats g4 grid">
+    <div class="stat"><div class="v">14</div><div class="l">متطلبًا وظيفيًا منفذًا</div></div>
+    <div class="stat"><div class="v">5</div><div class="l">وكلاء يتعاونون فعليًا</div></div>
+    <div class="stat"><div class="v">412</div><div class="l">اختبارًا آليًا ناجحًا</div></div>
+    <div class="stat"><div class="v">17/18</div><div class="l">نقطة أمان معالجة أو موثقة</div></div>
+  </div>
+  <ul class="check small" style="margin-top:10px">
+    <li>منصة منشورة برابط فعّال، وتعمل على الجوال والحاسوب، بالعربية والإنجليزية، وبوضعين فاتح وداكن.</li>
+    <li>نظام وكلاء حقيقي: كل وكيل له أوامره واستدعاؤه، مع حلقة مراجعة وسجل يظهر للمستخدم.</li>
+    <li>تحويل دراسة حالة UX من فكرة حجز إلى منتج قابل للتنفيذ دون بيانات أو شراكات غير متوفرة.</li>
+    <li>ثلاث مراجعات احترافية (أمان، وأداء، وصيانة)، وقواعد ثابتة لأي تطوير قادم.</li>
+  </ul>
+
+  <h2>التحديات وكيف تغلبنا عليها</h2>
+  <table class="small">
+    <tr><th style="width:30%">التحدي</th><th>كيف تغلبنا عليه</th></tr>
+    <tr><td><b>لا خبرة سابقة في البرمجة</b></td><td>تقسيم العمل إلى خطوات صغيرة، كل خطوة بأمر واحد وتجربة قبل الانتقال، وشرح عربي لكل خطوة.</td></tr>
+    <tr><td><b>حدود الخدمات المجانية</b> (حصة Gemini، ومهلة الدالة)</td><td>نموذج أسرع، وتقليل الاستدعاءات إلى 4 في الخطة العادية، وتخزين مؤقت، وحد استخدام لكل مستخدم.</td></tr>
+    <tr><td><b>جودة مخرجات النموذج</b> (حذف أماكن، والعامية، وأماكن خارج التطبيق)</td><td>مخرجات JSON محددة، وفحص برمجي بعد المخطط، وقواعد لغة مشتركة، وتفضيل قاعدة البيانات.</td></tr>
+    <tr><td><b>إيقاف حساب الاستضافة</b> (Netlify)</td><td>الانتقال إلى Vercel ونقل رؤوس الأمان.</td></tr>
+    <tr><td><b>إرسال البريد</b> (تعذّر كلمة مرور تطبيق Gmail)</td><td>استخدام Brevo كخادم SMTP بحساب مخصص للمشروع.</td></tr>
+    <tr><td><b>انقطاع الإنترنت أثناء العمل</b></td><td>استئناف العمل من حيث توقف، وتقسيم المهام الطويلة إلى دفعات.</td></tr>
+    <tr><td><b>حماية الأسرار</b></td><td>لا تُلصق المفاتيح في أي محادثة، وتُكتب يدويًا في نافذة منفصلة، مع فحص آلي قبل كل نشر.</td></tr>
+  </table>
+
+  <h2>تطوير مستقبلي</h2>
+  <div class="chips">
+    <span class="chip t">نشر نسخة أندرويد على Google Play</span><span class="chip t">عرض تقدم الوكلاء لحظة بلحظة</span><span class="chip t">إضافة مدن وأماكن أكثر</span><span class="chip t">حفظ الخطة للعمل دون إنترنت</span><span class="chip t">مشاركة الخطة مع الأصدقاء</span><span class="chip a">الحجز عند توفر شركاء حقيقيين</span>
+  </div>
+</section>
+
+<!-- ============ 9. APPENDICES ============ -->
+<section class="pb">
+  <div class="sec"><div class="num">9</div><h1>الملاحق</h1></div>
+  <p class="sec-sub">صور إضافية من دراسة الحالة، ونماذج مختارة من الأوامر، وروابط الشيفرة وملفات المشروع.</p>
+  <div class="rule"></div>
+
+  <h2>ملحق أ: روابط المشروع</h2>
+  <table>
+    <tr><th style="width:30%">البند</th><th>الرابط أو المكان</th></tr>
+    <tr><td>المنصة المنشورة</td><td class="en">https://yemtrip.vercel.app</td></tr>
+    <tr><td>الشيفرة المصدرية</td><td class="en">https://github.com/MouathAlAmoudi/yemtrip</td></tr>
+    <tr><td>ملفات المشروع</td><td>مجلد «الكود» في مجلد التسليم</td></tr>
+    <tr><td>توثيق الوكلاء</td><td class="en">docs/agents.md</td></tr>
+    <tr><td>تقارير المراجعات</td><td class="en">docs/audits/security_report.md · performance_report.md · maintainability_report.md</td></tr>
+  </table>
+
+  <h2>ملحق ب: تدفق المستخدم وخريطة الموقع في الفكرة الأولى (الحجز)</h2>
+  <p class="small muted">نرفقها لتوثيق رحلة التصميم. استُبدلت تدفقات الحجز والدفع بتدفق التخطيط في القسم 2.</p>
+  <div class="grid g2">
+    <div class="fig"><img src="img/cs/p-10.jpg" style="max-height:120mm"><div class="cap">تدفقات الحجز في دراسة الحالة</div></div>
+    <div class="fig"><img src="img/cs/p-11.jpg"><div class="cap">خريطة الموقع الأولى</div></div>
+  </div>
+</section>
+
+<section class="pb">
+  <h2 style="margin-top:0">ملحق ج: شاشات من دراسة الحالة الأصلية</h2>
+  <div class="grid g2">
+    <div class="fig"><img src="img/cs/p-17.jpg"><div class="cap">شاشات الترحيب</div></div>
+    <div class="fig"><img src="img/cs/p-20.jpg"><div class="cap">شاشات المعالم والفنادق والفعاليات</div></div>
+    <div class="fig"><img src="img/cs/p-22.jpg"><div class="cap">شاشة تفاصيل المكان</div></div>
+    <div class="fig"><img src="img/cs/p-23.jpg"><div class="cap">شاشات الحجز (أُلغيت في النسخة الحالية)</div></div>
+  </div>
+
+  <h2>ملحق د: نماذج إضافية من الأوامر</h2>
+  <div class="prompt"><div class="hd"><b>ربط التطبيق بقاعدة البيانات (مقتطف)</b><span class="chip t">Claude Code</span></div>
+<pre>Connect the app to Supabase: install the CLI and tell me exactly when to run "supabase login"
+myself (I will type the database password myself, never save it). Read SUPABASE_URL and
+SUPABASE_ANON_KEY from .env (make sure .env is in .gitignore). Create migrations for profiles,
+cities, landmarks, hotels, events, favorites, trips and chat_messages with public read policies
+for content tables and owner-only policies for user tables. Move the placeholder data into the
+database with HD images and real coordinates, and add more real places. Connect every screen.</pre></div>
+  <div class="prompt"><div class="hd"><b>الموافقة على دفعة صيانة مع حدود واضحة</b><span class="chip t">Claude Code</span></div>
+<pre>Approved for batch 2: D2-m, E1, S1 and the CI checkout update. Postpone U1 and A1 until after my
+submission (don't touch the agents now). For D2-m, if the database password is needed, tell me
+exactly what to type and I will type it myself in another PowerShell window. Run all checks,
+commit, push, deploy if needed, and tell me if CI passes.</pre></div>
+  <div class="prompt"><div class="hd"><b>طلبات تجربة الوكلاء</b><span class="chip t">YEMAI</span></div>
+<pre style="direction:rtl;text-align:right;font-family:Plex;font-size:9pt">أبغى رحلة 3 أيام في حضرموت، أحب الأماكن التاريخية والطبيعية
+إيش أشوف في المكلا يوم واحد؟
+إيش ألبس لو بزور سقطرى؟</pre></div>
+
+  <div class="card mint" style="margin-top:14px;text-align:center">
+    <img src="img/logo.svg" style="height:20mm"><div style="font-weight:700;color:var(--teal-dd);font-size:13pt">شكرًا لكم</div>
+    <div class="small muted">فريق YEMTRIP · جامعة حضرموت · 2026</div>
+  </div>
+</section>
+
+</body>
+</html>
