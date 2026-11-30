@@ -25,7 +25,11 @@ try:
         b = p.chromium.launch(**kw)
         pg = b.new_page()
         pg.goto(pathlib.Path(tmp).as_uri())
-        pg.wait_for_load_state("networkidle")
+        try:
+            pg.wait_for_load_state("networkidle", timeout=10000)
+        except Exception:
+            pass  # some Edge/Playwright versions never report networkidle for file:// pages; wait for fonts + images below
+        pg.wait_for_function("document.fonts.status === 'loaded' && [...document.images].every(i => i.complete)", timeout=60000)
         pg.wait_for_timeout(800)
         pg.pdf(path=str(out), format="A4", print_background=True, prefer_css_page_size=True)
         b.close()
